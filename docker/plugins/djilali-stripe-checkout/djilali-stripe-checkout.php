@@ -8,6 +8,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/inc/formulaire-prestation.php';
+
 // ─────────────────────────────────────────────
 // 1. Endpoint dédié /acheter/{product_id}
 //    Bypass complet de WooCommerce add-to-cart

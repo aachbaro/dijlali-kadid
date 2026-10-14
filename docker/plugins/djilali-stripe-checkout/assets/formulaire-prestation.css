@@ -1,0 +1,14 @@
+.djilali-formulaire fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; }
+.djilali-formulaire legend, .djilali-formulaire label:not(.djilali-formulaire__choix) { display: block; margin-bottom: .6rem; font-size: .9rem; color: var(--color-text-muted, #6b6b6b); }
+.djilali-formulaire legend span, .djilali-formulaire label span { color: #c00; }
+.djilali-formulaire .djilali-formulaire__choix { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; cursor: pointer; }
+.djilali-formulaire input[type="radio"] { flex: 0 0 auto; }
+.djilali-formulaire__ligne { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-bottom: 1.4rem; }
+.djilali-formulaire__champ { margin-bottom: 1.4rem; }
+.djilali-formulaire input:not([type="radio"]), .djilali-formulaire textarea { width: 100%; padding: .7rem .3rem; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: transparent; font: inherit; color: inherit; }
+.djilali-formulaire button { padding: .75rem 2.5rem; background: var(--global-palette3, #1a202c); color: #fff; border: 0; cursor: pointer; font-size: 1rem; letter-spacing: .04em; border-radius: 2px; }
+.djilali-formulaire button:disabled { opacity: .6; cursor: wait; }
+.djilali-formulaire__message { margin-bottom: 1rem; padding: .8rem 1rem; border-radius: 4px; font-size: .95rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.djilali-formulaire__message--succes { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+.djilali-formulaire [hidden] { display: none !important; }
+@media (max-width: 600px) { .djilali-formulaire__ligne { grid-template-columns: minmax(0, 1fr); } }
