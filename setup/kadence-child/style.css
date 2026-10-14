@@ -1399,6 +1399,28 @@ body {
     transform: translate3d(0, 0, 0);
 }
 
+/* Les autres pages publiques utilisent un fondu seul, sans translation ni zoom. */
+body.fondu-visiteur .reveal-on-scroll {
+    transform: none !important;
+    transition: opacity 2200ms cubic-bezier(.4, 0, .2, 1) !important;
+    transition-delay: var(--reveal-delay, 0ms) !important;
+    will-change: opacity;
+}
+html.site-fondu-actif body.fondu-visiteur :is(
+    .entry-header,
+    .entry-content > :not(.djilali-about),
+    .djilali-about > :not(style, script),
+    .artwork-single__gallery,
+    .artwork-single__info,
+    .artwork-single__description,
+    .artwork-card
+):not(.is-revealed):not(.is-revealed *) {
+    opacity: 0;
+}
+body.fondu-visiteur .reveal-on-scroll.is-revealed {
+    will-change: auto;
+}
+
 /* Œuvres, images, galeries : glissement un peu plus ample + léger zoom */
 .reveal-on-scroll:is(
     .wp-block-image,
@@ -1430,6 +1452,9 @@ body {
         opacity: 1 !important;
         transform: none !important;
         animation: none !important;
+        transition: none !important;
+    }
+    body.fondu-visiteur .reveal-on-scroll {
         transition: none !important;
     }
 }

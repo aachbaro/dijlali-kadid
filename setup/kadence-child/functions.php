@@ -115,6 +115,28 @@ add_filter( 'body_class', function ( array $classes ): array {
 } );
 
 // ── Enqueue styles ─────────────────────────────────────────
+function galerie_conserver_animation_actuelle(): bool {
+    return is_front_page() || ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) );
+}
+
+add_filter( 'body_class', function ( array $classes ): array {
+    if ( ! galerie_conserver_animation_actuelle() ) $classes[] = 'fondu-visiteur';
+    return $classes;
+} );
+
+add_action( 'wp_head', function (): void {
+    if ( galerie_conserver_animation_actuelle() ) return;
+    ?>
+    <script>
+    (() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.documentElement.classList.add('site-fondu-actif');
+        window.setTimeout(() => document.documentElement.classList.remove('site-fondu-actif'), 8000);
+    })();
+    </script>
+    <?php
+}, 1 );
+
 // Masquer les oeuvres avant le premier rendu evite le flash avant le script du pied de page.
 add_action( 'wp_head', function (): void {
     if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() || is_front_page() ) ) return;
@@ -170,7 +192,20 @@ add_action( 'wp_enqueue_scripts', function (): void {
         <<<'JS'
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const selector = [
+  const fonduSimple = document.body.classList.contains('fondu-visiteur');
+  const selector = fonduSimple ? [
+    '.entry-header',
+    '.entry-content > :not(.djilali-about)',
+    '.djilali-about > *',
+    '.artwork-single__gallery',
+    '.artwork-single__info',
+    '.artwork-single__description',
+    '.artwork-card',
+    '.woocommerce-cart-form',
+    '.cart_totals',
+    '.woocommerce-checkout-review-order',
+    '.woocommerce-MyAccount-content > *'
+  ].join(',') : [
     '.site-main > article',
     '.site-main > section',
     '.content-area > *',
@@ -251,7 +286,11 @@ add_action( 'wp_enqueue_scripts', function (): void {
   const prepareReveals = () => {
     scheduled = false;
 
-    const nodes = Array.from(document.querySelectorAll(selector)).filter((node) => !shouldSkip(node));
+    let nodes = Array.from(document.querySelectorAll(selector)).filter((node) => !shouldSkip(node));
+    if (fonduSimple) {
+      // Un seul fondu par bloc : les animations imbriquees multipliaient les mouvements.
+      nodes = nodes.filter((node) => !node.parentElement.closest('.reveal-on-scroll') && !nodes.some((parent) => parent !== node && parent.contains(node)));
+    }
     nodes.forEach(prepareNode);
 
     if (!nodes.length) {
@@ -269,7 +308,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
     }
 
     if (!observer) {
-      const STAGGER_STEP = 85;  // ms entre chaque élément d'une même vague
+      const STAGGER_STEP = fonduSimple ? 240 : 85;
       const STAGGER_CAP = 6;    // au-delà, on ne rallonge plus le délai
 
       observer = new IntersectionObserver((entries, activeObserver) => {
@@ -295,7 +334,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
         });
       }, {
         rootMargin: '0px 0px -8% 0px',
-        threshold: 0.12
+        threshold: fonduSimple ? 0.01 : 0.12
       });
     }
 
