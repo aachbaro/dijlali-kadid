@@ -9,6 +9,9 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/inc/formulaire-prestation.php';
+require_once __DIR__ . '/inc/securite-formulaires.php';
+require_once __DIR__ . '/inc/formulaire-contact.php';
+require_once __DIR__ . '/inc/confidentialite.php';
 
 // ─────────────────────────────────────────────
 // 1. Endpoint dédié /acheter/{product_id}
@@ -504,9 +507,9 @@ add_action('phpmailer_init', function ($mailer) {
     $mailer->SMTPSecure = 'ssl'; // SSL direct (port 465)
     $mailer->SMTPOptions = [
         'ssl' => [
-            'verify_peer'       => false,
-            'verify_peer_name'  => false,
-            'allow_self_signed' => true,
+            'verify_peer'       => true,
+            'verify_peer_name'  => true,
+            'allow_self_signed' => false,
         ],
     ];
     // Brevo exige que le From soit toujours l'adresse authentifiée — on le force

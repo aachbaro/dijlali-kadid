@@ -2,7 +2,7 @@
     'use strict';
 
     // Les lignes fines gardent l'ordre du catalogue et de la navigation au clavier.
-    document.querySelectorAll('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .woocommerce ul.products').forEach((grille) => {
+    document.querySelectorAll('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .woocommerce ul.products, .galerie-catalogue .woocommerce ul.products').forEach((grille) => {
         if (grille.closest('.mvp-home-services')) return;
         if (document.body.classList.contains('home') && !grille.querySelector('li.product.product_cat-oeuvres-originales')) return;
         grille.closest('.woocommerce')?.classList.add('galerie-oeuvres');

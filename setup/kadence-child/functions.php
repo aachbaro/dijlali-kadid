@@ -116,7 +116,7 @@ add_filter( 'body_class', function ( array $classes ): array {
 
 // ── Enqueue styles ─────────────────────────────────────────
 function galerie_conserver_animation_actuelle(): bool {
-    return is_front_page() || ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) );
+    return is_front_page() || is_page('gallery') || ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) );
 }
 
 add_filter( 'body_class', function ( array $classes ): array {
@@ -139,7 +139,7 @@ add_action( 'wp_head', function (): void {
 
 // Masquer les oeuvres avant le premier rendu evite le flash avant le script du pied de page.
 add_action( 'wp_head', function (): void {
-    if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() || is_front_page() ) ) return;
+    if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() || is_front_page() || is_page('gallery') ) ) return;
     ?>
     <script>
     (() => {
@@ -160,7 +160,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
         (string) filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
-    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_front_page() ) ) {
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_front_page() || is_page('gallery') ) ) {
         wp_enqueue_script(
             'galerie-mosaique',
             get_stylesheet_directory_uri() . '/assets/galerie-mosaique.js',
@@ -174,9 +174,9 @@ add_action( 'wp_enqueue_scripts', function (): void {
     // DM Sans (corps de texte, navigation)
     wp_enqueue_style(
         'kadence-child-fonts',
-        'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Raleway:wght@200;300;400;500&display=swap',
+        get_stylesheet_directory_uri() . '/assets/fonts/fonts.css',
         [],
-        null
+        (string) filemtime( get_stylesheet_directory() . '/assets/fonts/fonts.css' )
     );
 
     wp_register_script(
@@ -261,8 +261,8 @@ add_action( 'wp_enqueue_scripts', function (): void {
     !(node instanceof HTMLElement) ||
     node.dataset.revealReady ||
     // La galerie attend le chargement des photos avant son propre fondu.
-    node.closest('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products') ||
-    node.querySelector('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products') ||
+    node.closest('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products, .galerie-catalogue ul.products') ||
+    node.querySelector('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products, .galerie-catalogue ul.products') ||
     node.closest('.site-header, .site-footer, #wpadminbar, #cookie-notice, .cn-notice-container, .woocommerce-mini-cart, .modal, .mvp-hero') ||
     node.matches('script, style, noscript, input, textarea, select, button') ||
     !hasVisibleContent(node)
@@ -386,7 +386,7 @@ add_filter( 'single_product_archive_thumbnail_size', function () {
 
 // Les tailles automatiques imposent une containment qui fausse la hauteur de la mosaique.
 add_filter( 'wp_img_tag_add_auto_sizes', function ( bool $ajouter ): bool {
-    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_product() || is_front_page() ) ) {
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_product() || is_front_page() || is_page('gallery') ) ) {
         return false;
     }
     return $ajouter;
@@ -785,6 +785,20 @@ add_action( 'woocommerce_product_query', function ( WP_Query $query ): void {
         return;
     }
 
+    // Les oeuvres uniques ne sont pas dupliquees pour chaque langue du site.
+    if ( function_exists( 'pll_current_language' ) && pll_current_language() === 'en' ) {
+        $query->set( 'lang', '' );
+        $retirer_langue = static function ( array $clauses ) use ( &$retirer_langue ): array {
+            foreach ( $clauses as $cle => $clause ) {
+                if ( ! is_array( $clause ) ) continue;
+                if ( ( $clause['taxonomy'] ?? '' ) === 'language' ) unset( $clauses[$cle] );
+                elseif ( ! isset( $clause['taxonomy'] ) ) $clauses[$cle] = $retirer_langue( $clause );
+            }
+            return $clauses;
+        };
+        $query->set( 'tax_query', $retirer_langue( (array) $query->get( 'tax_query' ) ) );
+    }
+
     $artwork_category = get_term_by( 'slug', 'oeuvres-originales', 'product_cat' );
     if ( $artwork_category ) {
         $tax_query   = (array) $query->get( 'tax_query' );
@@ -818,6 +832,21 @@ add_action( 'wp', function (): void {
         remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30 );
     }
 } );
+
+// La page traduite du catalogue doit etre une archive WooCommerce, pas une page vide.
+add_action( 'pre_get_posts', function ( WP_Query $query ): void {
+    if ( is_admin() || ! $query->is_main_query() || ! function_exists( 'pll_current_language' ) || pll_current_language() !== 'en' ) return;
+    $page = get_page_by_path( 'gallery' );
+    if ( ! $page || ! $query->is_page( $page->ID ) ) return;
+    $query->set( 'page_id', 0 );
+    $query->set( 'pagename', '' );
+    $query->set( 'post_type', 'product' );
+    $query->set( 'lang', '' );
+    $query->is_page = false;
+    $query->is_singular = false;
+    $query->is_archive = true;
+    $query->is_post_type_archive = true;
+}, 9 );
 
 // ── Polylang + WooCommerce : page shop par langue ──────────
 // WooCommerce lit la page shop via get_option('woocommerce_shop_page_id').

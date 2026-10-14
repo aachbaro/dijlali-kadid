@@ -22,3 +22,4 @@ docker/backups/
 *.bak-*
 docker/.env.prod*
 !docker/.env.prod.example
+*.avant-*

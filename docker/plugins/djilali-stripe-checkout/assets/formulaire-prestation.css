@@ -12,3 +12,4 @@
 .djilali-formulaire__message--succes { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
 .djilali-formulaire [hidden] { display: none !important; }
 @media (max-width: 600px) { .djilali-formulaire__ligne { grid-template-columns: minmax(0, 1fr); } }
+.djilali-formulaire__piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
