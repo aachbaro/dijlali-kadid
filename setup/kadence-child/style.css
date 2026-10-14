@@ -1498,10 +1498,11 @@ body {
     overflow: visible;
     transform: none !important;
 }
-:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product {
+html.galerie-fondu-actif :is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .mvp-section:not(.mvp-home-services) .woocommerce) ul.products li.product:not(.oeuvre-visible) {
     opacity: 0;
-    transition: opacity 1600ms ease;
-    transition-delay: var(--fondu-delai, 0ms);
+}
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product {
+    transition: opacity 2200ms cubic-bezier(.4, 0, .2, 1);
     will-change: opacity;
 }
 :is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product.oeuvre-visible {

@@ -115,6 +115,21 @@ add_filter( 'body_class', function ( array $classes ): array {
 } );
 
 // ── Enqueue styles ─────────────────────────────────────────
+// Masquer les oeuvres avant le premier rendu evite le flash avant le script du pied de page.
+add_action( 'wp_head', function (): void {
+    if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() || is_front_page() ) ) return;
+    ?>
+    <script>
+    (() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.documentElement.classList.add('galerie-fondu-actif');
+        // Reafficher les images si un probleme reseau empeche de charger le script.
+        window.setTimeout(() => document.documentElement.classList.remove('galerie-fondu-actif'), 8000);
+    })();
+    </script>
+    <?php
+}, 1 );
+
 add_action( 'wp_enqueue_scripts', function (): void {
     wp_enqueue_style(
         'kadence-child-style',

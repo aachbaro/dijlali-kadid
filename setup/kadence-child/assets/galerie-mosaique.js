@@ -12,18 +12,28 @@
         const visibles = new WeakSet();
         const chargees = new WeakSet();
         const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const programmees = new WeakSet();
+        let prochainFondu = performance.now() + 250;
 
         function apparaitre(carte) {
-            if (visibles.has(carte) && chargees.has(carte)) {
-                requestAnimationFrame(() => requestAnimationFrame(() => carte.classList.add('oeuvre-visible')));
+            if (visibles.has(carte) && chargees.has(carte) && !programmees.has(carte)) {
+                programmees.add(carte);
+                const maintenant = performance.now();
+                const debut = mouvementReduit ? maintenant : Math.max(maintenant, prochainFondu);
+                prochainFondu = debut + 240;
+                // La file reste commune aux vagues et aux photos chargees a des instants differents.
+                window.setTimeout(() => {
+                    requestAnimationFrame(() => requestAnimationFrame(() => carte.classList.add('oeuvre-visible')));
+                }, debut - maintenant);
             }
         }
 
         const observation = !mouvementReduit && 'IntersectionObserver' in window
             ? new IntersectionObserver((entrees) => {
-                entrees.filter((entree) => entree.isIntersecting).forEach((entree, index) => {
+                entrees.filter((entree) => entree.isIntersecting)
+                    .sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left))
+                    .forEach((entree) => {
                     visibles.add(entree.target);
-                    entree.target.style.setProperty('--fondu-delai', `${Math.min(index, 3) * 100}ms`);
                     apparaitre(entree.target);
                     observation.unobserve(entree.target);
                 });
