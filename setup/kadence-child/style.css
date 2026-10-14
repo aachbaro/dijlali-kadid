@@ -1574,6 +1574,44 @@ body {
     object-fit: contain;
 }
 .artwork-single__thumb img { object-fit: contain; }
+/* Le portrait reste a sa taille native, la biographie dispose d'une colonne lisible. */
+.page-slug-a-propos .djilali-about {
+    max-width: 1040px;
+    padding: 0 clamp(1rem, 3vw, 2rem) 4rem;
+}
+.page-slug-a-propos .djilali-about-hero {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+    margin-top: 1.5rem;
+}
+.page-slug-a-propos .djilali-about-photo {
+    width: 180px;
+    max-width: 100%;
+    padding-top: .4rem;
+}
+.page-slug-a-propos .djilali-about-photo img {
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+.page-slug-a-propos .djilali-about-intro {
+    min-width: 0;
+}
+.page-slug-a-propos .djilali-about-intro p {
+    margin: 0 0 1.25rem;
+    line-height: 1.8;
+}
+@media (max-width: 800px) {
+    .page-slug-a-propos .djilali-about-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+    .page-slug-a-propos .djilali-about-photo {
+        width: 160px;
+    }
+}
 .artwork-card__image { aspect-ratio: auto; }
 .artwork-card__image img {
     height: auto;
