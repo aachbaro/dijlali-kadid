@@ -1477,61 +1477,84 @@ body {
     }
 }
 
-/* Formats libres : les oeuvres restent entieres, les cartels sous les images. */
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products {
+/* Formats libres : les oeuvres restent entieres et les cartels apparaissent au survol. */
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     grid-auto-rows: auto;
     gap: 0 clamp(1rem, 2vw, 2rem) !important;
     align-items: start;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products.galerie-mosaique {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique {
     grid-auto-rows: 8px;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product {
     width: 100% !important;
     max-width: none !important;
     min-width: 0;
     align-self: start;
-    padding-bottom: clamp(1.5rem, 3vw, 3rem) !important;
+    --espace-oeuvre: clamp(1rem, 2vw, 2rem);
+    padding-bottom: var(--espace-oeuvre) !important;
     overflow: visible;
     transform: none !important;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product > a.woocommerce-loop-product__link {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product {
+    opacity: 0;
+    transition: opacity 1600ms ease;
+    transition-delay: var(--fondu-delai, 0ms);
+    will-change: opacity;
+}
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product.oeuvre-visible {
+    opacity: 1;
+    will-change: auto;
+}
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product > a.woocommerce-loop-product__link {
     height: auto !important;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product img {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product img {
     height: auto !important;
     aspect-ratio: var(--galerie-ratio, auto) !important;
     object-fit: contain !important;
     transform: none !important;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product > a.woocommerce-loop-product__link::after {
-    display: none;
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product > a.woocommerce-loop-product__link::after {
+    display: block;
+    opacity: 0;
+    transition: opacity 650ms ease;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product > .product-details.content-bg {
-    position: static !important;
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product > .product-details.content-bg {
+    position: absolute !important;
+    bottom: var(--espace-oeuvre);
     height: auto !important;
+    padding: clamp(.75rem, 1.4vw, 1.25rem) !important;
+    opacity: 0;
+    transition: opacity 650ms ease;
+    pointer-events: none;
+    z-index: 2;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product .woocommerce-loop-product__title,
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product .price {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product:is(:hover, :focus-within) > .product-details.content-bg,
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product:is(:hover, :focus-within) > a.woocommerce-loop-product__link::after {
+    opacity: 1;
+}
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product .woocommerce-loop-product__title,
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product .price {
     position: static;
     opacity: 1;
     transform: none;
-    color: var(--color-text) !important;
+    color: #fff !important;
     padding: 0 !important;
     letter-spacing: .04em;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product .woocommerce-loop-product__title {
-    margin-top: .85rem !important;
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product .woocommerce-loop-product__title {
+    margin: 0 !important;
     font-size: clamp(1rem, 1.2vw, 1.35rem) !important;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product .price {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product .price {
     margin-top: .35rem !important;
     font-size: .95rem !important;
-    color: var(--color-text-muted) !important;
+    color: rgba(255, 255, 255, .85) !important;
 }
-.woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products li.product a:focus-visible {
+:is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products li.product a:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 4px;
 }
@@ -1557,13 +1580,19 @@ body {
     object-fit: contain;
     transform: none !important;
 }
+@media (prefers-reduced-motion: reduce) {
+    :is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products.galerie-mosaique li.product {
+        opacity: 1;
+        transition: none;
+    }
+}
 @media (max-width: 1100px) {
-    .woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products {
+    :is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
 @media (max-width: 600px) {
-    .woocommerce:is(.woocommerce-shop, .tax-product_cat, .tax-product_tag) ul.products {
+    :is(.woocommerce.woocommerce-shop, .woocommerce.tax-product_cat, .woocommerce.tax-product_tag, .home .woocommerce.galerie-oeuvres) ul.products {
         grid-template-columns: minmax(0, 1fr) !important;
     }
     .artwork-single__main-image img { max-height: 70vh; }

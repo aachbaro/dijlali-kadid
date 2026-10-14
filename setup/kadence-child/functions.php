@@ -123,7 +123,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
         (string) filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
-    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_front_page() ) ) {
         wp_enqueue_script(
             'galerie-mosaique',
             get_stylesheet_directory_uri() . '/assets/galerie-mosaique.js',
@@ -210,6 +210,9 @@ add_action( 'wp_enqueue_scripts', function (): void {
   const shouldSkip = (node) => (
     !(node instanceof HTMLElement) ||
     node.dataset.revealReady ||
+    // La galerie attend le chargement des photos avant son propre fondu.
+    node.closest('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products') ||
+    node.querySelector('.woocommerce-shop ul.products, .tax-product_cat ul.products, .tax-product_tag ul.products, .home .galerie-oeuvres ul.products') ||
     node.closest('.site-header, .site-footer, #wpadminbar, #cookie-notice, .cn-notice-container, .woocommerce-mini-cart, .modal, .mvp-hero') ||
     node.matches('script, style, noscript, input, textarea, select, button') ||
     !hasVisibleContent(node)
@@ -329,7 +332,7 @@ add_filter( 'single_product_archive_thumbnail_size', function () {
 
 // Les tailles automatiques imposent une containment qui fausse la hauteur de la mosaique.
 add_filter( 'wp_img_tag_add_auto_sizes', function ( bool $ajouter ): bool {
-    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_product() ) ) {
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_product() || is_front_page() ) ) {
         return false;
     }
     return $ajouter;
