@@ -545,6 +545,8 @@ function djilali_handle_contact(WP_REST_Request $request) {
     $body_admin = "Nom : $name\nEmail : $email\nSujet : $subject\n\n$message";
     $headers    = ['Content-Type: text/plain; charset=UTF-8', "Reply-To: $name <$email>"];
 
+    djilali_enregistrer_message('contact', $name, $email, $subject, $body_admin);
+
     $sent = wp_mail($to, $subj_admin, $body_admin, $headers);
 
     if ($sent) {
@@ -597,6 +599,8 @@ function djilali_handle_prestation(WP_REST_Request $request) {
              . "Contact :\nNom : $name\nEmail : $email";
     $headers = ['Content-Type: text/plain; charset=UTF-8', "Reply-To: $name <$email>"];
 
+    djilali_enregistrer_message('prestation', $name, $email, $subject, $body);
+
     $sent = wp_mail($to, $subject, $body, $headers);
 
     if ($sent) {
@@ -642,6 +646,8 @@ function djilali_handle_collaboration(WP_REST_Request $request) {
     $body    = "Type : $type\nOrganisation : $org\n\nMessage :\n$message\n\nContact :\nNom : $name\nEmail : $email";
     $headers = ['Content-Type: text/plain; charset=UTF-8', "Reply-To: $name <$email>"];
 
+    djilali_enregistrer_message('collaboration', $name, $email, $subject, $body);
+
     $sent = wp_mail($to, $subject, $body, $headers);
 
     if ($sent) {
@@ -684,3 +690,48 @@ register_activation_hook(__FILE__, function () {
 });
 
 register_deactivation_hook(__FILE__, 'flush_rewrite_rules');
+
+
+// ─────────────────────────────────────────────
+// 12. Messages recus depuis le site
+//     Les formulaires n'envoyaient qu'un email : rien n'etait conserve.
+//     On enregistre desormais chaque envoi pour que Djilali puisse les
+//     retrouver depuis son espace, meme si le mail se perd.
+// ─────────────────────────────────────────────
+add_action('init', function () {
+    register_post_type('djs_message', [
+        'labels'       => ['name' => 'Messages', 'singular_name' => 'Message'],
+        'public'       => false,
+        'show_ui'      => false,
+        'supports'     => ['title', 'editor'],
+        'capabilities' => ['create_posts' => 'do_not_allow'],
+        'map_meta_cap' => true,
+    ]);
+});
+
+/**
+ * Enregistre un message envoye depuis un formulaire du site.
+ *
+ * @param string $type    contact, prestation ou collaboration
+ * @param string $nom     nom de l'expediteur
+ * @param string $email   adresse de reponse
+ * @param string $sujet   objet du message
+ * @param string $corps   contenu complet
+ */
+function djilali_enregistrer_message(string $type, string $nom, string $email, string $sujet, string $corps): int
+{
+    $id = wp_insert_post([
+        'post_type'    => 'djs_message',
+        'post_title'   => $sujet !== '' ? $sujet : "Message de $nom",
+        'post_content' => $corps,
+        'post_status'  => 'publish',
+        'meta_input'   => [
+            '_msg_type'  => $type,
+            '_msg_nom'   => $nom,
+            '_msg_email' => $email,
+            '_msg_lu'    => '0',
+        ],
+    ]);
+
+    return is_wp_error($id) ? 0 : (int) $id;
+}

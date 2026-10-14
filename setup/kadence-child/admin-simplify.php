@@ -20,11 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   edit_others_posts         -> modification des articles d'autrui
  *   delete_others_posts       -> suppression des articles d'autrui
  *   delete_published_posts    -> suppression d'articles publies
- *   delete_others_products    -> suppression des oeuvres d'autrui
- *   delete_published_products -> suppression d'oeuvres publiees
- *
  * Conserve sciemment :
  *   edit_others_products      -> les oeuvres sont souvent creees par l'admin
+ *   delete_others_products    -> Djilali doit pouvoir supprimer
+ *   delete_published_products -> les oeuvres publiees appartiennent souvent
+ *                                au compte administrateur
  *   edit_others_shop_orders   -> les commandes appartiennent aux clients,
  *                                sans cette capacite aucune commande n'est
  *                                traitable
@@ -45,11 +45,15 @@ function galerie_client_caps(): array {
         'edit_published_products'  => true,
         'publish_products'         => true,
         'delete_products'          => true,
+        'delete_others_products'   => true,
+        'delete_published_products' => true,
         'read_shop_order'          => true,
         'read_shop_orders'         => true,
         'edit_shop_order'          => true,
         'edit_shop_orders'         => true,
         'edit_others_shop_orders'  => true,
+        'delete_shop_orders'       => true,
+        'delete_others_shop_orders' => true,
         'view_woocommerce_reports' => true,
         'galerie_client_access'    => true,
     ];
@@ -67,8 +71,6 @@ function galerie_client_caps_revoquees(): array {
         'edit_others_posts',
         'delete_others_posts',
         'delete_published_posts',
-        'delete_others_products',
-        'delete_published_products',
     ];
 }
 
@@ -134,29 +136,34 @@ function galerie_client_action_cards(): void {
             'url'   => admin_url( 'admin.php?page=galerie-blog-posts' ),
         ],
         [
-            'title' => 'Ajouter une prestation',
-            'text'  => 'Creer un cours, une visite, une conference ou un service culturel.',
-            'url'   => admin_url( 'admin.php?page=galerie-service-form' ),
+            'title' => 'Les textes du site',
+            'text'  => 'Reecrire vous-meme les textes de chaque page, sans passer par moi.',
+            'url'   => admin_url( 'admin.php?page=galerie-textes' ),
         ],
         [
-            'title' => 'Voir les prestations',
-            'text'  => 'Modifier les tarifs, durees, formats et descriptions des services.',
-            'url'   => admin_url( 'admin.php?page=galerie-services' ),
+            'title' => 'Ce que je veux ajouter',
+            'text'  => 'Deposer un son, une photo ou une note pour une page : je m en occupe ensuite.',
+            'url'   => admin_url( 'admin.php?page=galerie-apports' ),
+        ],
+        [
+            'title' => 'Mes photos',
+            'text'  => 'Voir toutes les photos du site et supprimer celles qui ne servent plus.',
+            'url'   => admin_url( 'admin.php?page=galerie-medias' ),
         ],
         [
             'title' => 'Commandes',
             'text'  => 'Suivre les ventes, adresses, paiements et factures.',
-            'url'   => galerie_client_orders_url(),
+            'url'   => admin_url( 'admin.php?page=galerie-commandes' ),
         ],
         [
-            'title' => 'Réservations Amelia',
-            'text'  => 'Gérer les rendez-vous et les créneaux dans le calendrier Amelia.',
-            'url'   => admin_url( 'admin.php?page=wpamelia-dashboard' ),
+            'title' => 'Messages recus',
+            'text'  => 'Les messages envoyes depuis le formulaire de contact du site.',
+            'url'   => admin_url( 'admin.php?page=galerie-messages' ),
         ],
         [
-            'title' => 'Contact',
-            'text'  => 'Modifier le texte de la page Contact. Les messages arrivent par email.',
-            'url'   => galerie_client_page_edit_url( 'contact' ),
+            'title' => 'Mes demandes de modification',
+            'text'  => 'Les changements proposes depuis le site : suivre, corriger ou annuler.',
+            'url'   => admin_url( 'admin.php?page=galerie-suggestions' ),
         ],
         [
             'title' => 'Voir le site',
@@ -282,11 +289,13 @@ add_action( 'admin_init', function (): void {
         'galerie-artwork-form',
         'galerie-blog-posts',
         'galerie-blog-form',
-        'galerie-services',
-        'galerie-service-form',
+        'galerie-medias',
+        'galerie-textes',
+        'galerie-apports',
+        'galerie-commandes',
+        'galerie-messages',
+        'galerie-suggestions',
         'wc-orders',
-        'wpamelia-dashboard',
-        'amelia',
     ];
     $allowed_files = [
         'index.php',
@@ -304,6 +313,21 @@ add_action( 'admin_init', function (): void {
 
     if ( in_array( $pagenow, $allowed_files, true ) ) {
         return;
+    }
+
+    /*
+     * post.php n'est ouvert que sur un fichier joint : Djilali doit pouvoir
+     * ouvrir et supprimer ses medias depuis la mediatheque, mais pas atteindre
+     * l'edition des pages ni des articles.
+     */
+    if ( 'post.php' === $pagenow ) {
+        $cible = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+        if ( ! $cible && isset( $_POST['post_ID'] ) ) {
+            $cible = absint( $_POST['post_ID'] );
+        }
+        if ( $cible && 'attachment' === get_post_type( $cible ) ) {
+            return;
+        }
     }
 
     wp_safe_redirect( admin_url( 'admin.php?page=galerie-client' ) );
@@ -499,25 +523,8 @@ add_action( 'admin_menu', function (): void {
         'galerie-blog-form',
         'galerie_client_blog_form_page'
     );
-
-    add_submenu_page(
-        'galerie-client',
-        'Mes prestations',
-        'Mes prestations',
-        'edit_posts',
-        'galerie-services',
-        'galerie_client_services_page'
-    );
-
-    add_submenu_page(
-        'galerie-client',
-        'Ajouter une prestation',
-        'Ajouter une prestation',
-        'edit_posts',
-        'galerie-service-form',
-        'galerie_client_service_form_page'
-    );
 }, 6 );
+
 
 function galerie_client_artwork_category_id(): int {
     $term = term_exists( 'Oeuvres originales', 'product_cat' );
@@ -726,7 +733,8 @@ add_action( 'admin_post_galerie_delete_artwork', function (): void {
         wp_die( esc_html__( 'Action non autorisée.', 'kadence-child' ) );
     }
 
-    $trashed = wp_trash_post( $product_id );
+    $produit = function_exists( "wc_get_product" ) ? wc_get_product( $product_id ) : null;
+    $trashed = $produit ? (bool) $produit->delete( true ) : (bool) wp_delete_post( $product_id, true );
     if ( $trashed && function_exists( 'wc_delete_product_transients' ) ) {
         wc_delete_product_transients( $product_id );
     }
@@ -764,7 +772,7 @@ function galerie_client_artworks_page(): void {
         <?php if ( isset( $_GET['updated'] ) ) : ?>
             <?php $updated = sanitize_key( wp_unslash( $_GET['updated'] ) ); ?>
             <?php if ( 'deleted' === $updated ) : ?>
-                <div class="notice notice-success is-dismissible"><p>Oeuvre déplacée dans la corbeille.</p></div>
+                <div class="notice notice-success is-dismissible"><p>Oeuvre supprimee definitivement.</p></div>
             <?php elseif ( 'delete-error' === $updated ) : ?>
                 <div class="notice notice-error is-dismissible"><p>Impossible de supprimer l'oeuvre.</p></div>
             <?php else : ?>
@@ -808,7 +816,7 @@ function galerie_client_artworks_page(): void {
                                 <?php endif; ?>
                                 <a class="button galerie-delete-artwork"
                                    href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=galerie_delete_artwork&product_id=' . $product_id ), 'galerie_delete_artwork_' . $product_id ) ); ?>"
-                                   onclick="return confirm('Mettre cette oeuvre dans la corbeille ?');">Supprimer</a>
+                                   onclick="return confirm('Supprimer définitivement cette oeuvre ? Cette action est irréversible.');">Supprimer</a>
                             </td>
                         </tr>
                     <?php endwhile; wp_reset_postdata(); ?>
@@ -899,8 +907,14 @@ function galerie_client_artwork_form_page(): void {
 
             <section class="galerie-form-card">
                 <h2>4. Description</h2>
-                <label>Description courte <textarea name="artwork_short_description" rows="3"><?php echo esc_textarea( $short_desc ); ?></textarea></label>
-                <label>Description complète <textarea name="artwork_description" rows="8"><?php echo esc_textarea( $description ); ?></textarea></label>
+                <label>Votre commentaire sur l'oeuvre
+                    <textarea name="artwork_short_description" rows="4"><?php echo esc_textarea( $short_desc ); ?></textarea>
+                    <small class="galerie-champ-aide">S'affiche sur la page de l'oeuvre, sous le titre « À propos de cette oeuvre » : technique, histoire, état, encadrement…</small>
+                </label>
+                <label>Texte complémentaire (facultatif)
+                    <textarea name="artwork_description" rows="8"><?php echo esc_textarea( $description ); ?></textarea>
+                    <small class="galerie-champ-aide">Ajouté à la suite de votre commentaire, pour un texte plus long.</small>
+                </label>
             </section>
 
             <div class="galerie-form-actions">
@@ -1039,7 +1053,8 @@ add_action( 'admin_post_galerie_delete_service', function (): void {
         wp_die( esc_html__( 'Action non autorisee.', 'kadence-child' ) );
     }
 
-    $trashed = wp_trash_post( $product_id );
+    $produit = function_exists( "wc_get_product" ) ? wc_get_product( $product_id ) : null;
+    $trashed = $produit ? (bool) $produit->delete( true ) : (bool) wp_delete_post( $product_id, true );
     if ( $trashed && function_exists( 'wc_delete_product_transients' ) ) {
         wc_delete_product_transients( $product_id );
     }
@@ -1067,7 +1082,7 @@ function galerie_client_services_page(): void {
         <?php if ( isset( $_GET['updated'] ) ) : ?>
             <?php $updated = sanitize_key( wp_unslash( $_GET['updated'] ) ); ?>
             <?php if ( 'deleted' === $updated ) : ?>
-                <div class="notice notice-success is-dismissible"><p>Prestation deplacee dans la corbeille.</p></div>
+                <div class="notice notice-success is-dismissible"><p>Prestation supprimée définitivement.</p></div>
             <?php elseif ( 'delete-error' === $updated ) : ?>
                 <div class="notice notice-error is-dismissible"><p>Impossible de supprimer la prestation.</p></div>
             <?php else : ?>
@@ -1109,7 +1124,7 @@ function galerie_client_services_page(): void {
                                 <?php endif; ?>
                                 <a class="button galerie-delete-artwork"
                                    href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=galerie_delete_service&product_id=' . $product_id ), 'galerie_delete_service_' . $product_id ) ); ?>"
-                                   onclick="return confirm('Mettre cette prestation dans la corbeille ?');">Supprimer</a>
+                                   onclick="return confirm('Supprimer définitivement cette prestation ? Cette action est irréversible.');">Supprimer</a>
                             </td>
                         </tr>
                     <?php endwhile; wp_reset_postdata(); ?>
@@ -1313,7 +1328,7 @@ add_action( 'admin_post_galerie_delete_blog_post', function (): void {
         wp_die( esc_html__( 'Action non autorisée.', 'kadence-child' ) );
     }
 
-    $trashed = wp_trash_post( $post_id );
+    $trashed = (bool) wp_delete_post( $post_id, true );
     wp_safe_redirect( admin_url( 'admin.php?page=galerie-blog-posts&updated=' . ( $trashed ? 'deleted' : 'delete-error' ) ) );
     exit;
 } );
@@ -1335,7 +1350,7 @@ function galerie_client_blog_posts_page(): void {
         <?php if ( isset( $_GET['updated'] ) ) : ?>
             <?php $updated = sanitize_key( wp_unslash( $_GET['updated'] ) ); ?>
             <?php if ( 'deleted' === $updated ) : ?>
-                <div class="notice notice-success is-dismissible"><p>Article déplacé dans la corbeille.</p></div>
+                <div class="notice notice-success is-dismissible"><p>Article supprime definitivement.</p></div>
             <?php elseif ( 'delete-error' === $updated ) : ?>
                 <div class="notice notice-error is-dismissible"><p>Impossible de supprimer l'article.</p></div>
             <?php else : ?>
@@ -1379,7 +1394,7 @@ function galerie_client_blog_posts_page(): void {
                                 <?php endif; ?>
                                 <a class="button galerie-delete-artwork"
                                    href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=galerie_delete_blog_post&post_id=' . $post_id ), 'galerie_delete_blog_post_' . $post_id ) ); ?>"
-                                   onclick="return confirm('Mettre cet article dans la corbeille ?');">Supprimer</a>
+                                   onclick="return confirm('Supprimer définitivement cet article ? Cette action est irréversible.');">Supprimer</a>
                             </td>
                         </tr>
                     <?php endwhile; wp_reset_postdata(); ?>
@@ -1538,6 +1553,7 @@ add_action( 'admin_enqueue_scripts', function ( string $hook ): void {
         .galerie-form-card h2 { margin-top: 0; }
         .galerie-form-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
         .galerie-form-card label { display: block; font-weight: 600; }
+        .galerie-champ-aide { color: #646970; display: block; font-weight: 400; margin-top: 6px; }
         .galerie-form-card input[type=text],
         .galerie-form-card input[type=number],
         .galerie-form-card select,

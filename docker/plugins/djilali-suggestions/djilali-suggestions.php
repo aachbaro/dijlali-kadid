@@ -2,15 +2,24 @@
 /**
  * Plugin Name: Djilali – Suggestions de contenu
  * Description: Permet à Djilali de proposer des modifications de textes et d'images directement depuis le site.
- * Version:     1.3.0
+ * Version:     1.6.0
  * Author:      Adam Achbarou
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'DJS_VERSION',    '1.3.0' );
+define( 'DJS_VERSION',    '1.6.0' );
 define( 'DJS_URL',        plugin_dir_url( __FILE__ ) );
 define( 'DJS_ADAM_EMAIL', 'adam.achbarou@gmail.com' );
+
+// Edition directe des textes du site (catalogue, ecriture, annotation).
+require_once __DIR__ . '/inc/textes.php';
+
+// Depots du client en attente d'integration (notes + fichiers).
+require_once __DIR__ . '/inc/apports.php';
+
+// Emplacements de photo des pages ecrites a la main.
+require_once __DIR__ . '/inc/images.php';
 
 // ── 1. Custom Post Type : suggestions ────────────────────────────────────────
 add_action( 'init', function () {
@@ -362,6 +371,8 @@ add_action( 'wp_enqueue_scripts', function () {
         'wpMedia' => rest_url( 'wp/v2/media' ),
         'pageUrl' => ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'],
         'zones'   => djs_get_zones(),
+        // Ou trouver les textes qui ne vivent pas dans le corps de la page.
+        'ancrages' => function_exists( 'djs_ancrages' ) ? djs_ancrages() : [],
     ] );
 } );
 

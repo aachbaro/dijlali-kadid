@@ -62,12 +62,15 @@
             '    <div id="djs-current-display"></div>',
             '    <span class="djs-field-label" id="djs-proposed-label">Nouveau contenu proposé</span>',
             '    <textarea id="djs-proposed" placeholder="Écrivez ici le nouveau texte…"></textarea>',
+            '    <div id="djs-direct" contenteditable="true" role="textbox" aria-multiline="true"></div>',
             '    <div id="djs-file-wrap" style="display:none">',
             '      <input type="file" id="djs-file-input" accept="image/*">',
             '      <img id="djs-img-preview" alt="Aperçu">',
             '    </div>',
-            '    <span class="djs-field-label" style="margin-top:14px">Note (facultatif)</span>',
-            '    <textarea id="djs-note" placeholder="Précisions pour Adam…"></textarea>',
+            '    <div id="djs-note-wrap">',
+            '      <span class="djs-field-label" style="margin-top:14px">Note (facultatif)</span>',
+            '      <textarea id="djs-note" placeholder="Précisions pour Adam…"></textarea>',
+            '    </div>',
             '  </div>',
             '  <div id="djs-modal-footer">',
             '    <button id="djs-cancel">Annuler</button>',
@@ -136,6 +139,13 @@
             var preview = document.getElementById('djs-img-preview');
             preview.src = URL.createObjectURL(file);
             preview.style.display = 'block';
+        });
+
+        // Le collage arrive en texte brut : pas de mise en forme parasite.
+        document.getElementById('djs-direct').addEventListener('paste', function (e) {
+            e.preventDefault();
+            var t = (e.clipboardData || window.clipboardData).getData('text');
+            document.execCommand('insertText', false, t);
         });
 
         document.addEventListener('keydown', function (e) {
@@ -258,6 +268,9 @@
     function isLeafText(el) {
         var text = (el.innerText || '').trim();
         if (!text || text.length < 2) return false;
+        // Un conteneur qui enferme un texte deja repere (un <li> autour d'un
+        // lien de menu) ne doit pas etre propose une seconde fois.
+        if (el.querySelector('[data-djs-ref]')) return false;
         // S'il contient un autre élément de la liste TEXT_TAGS, ce n'est pas une feuille
         for (var i = 0; i < TEXT_TAGS.length; i++) {
             if (el.querySelector(TEXT_TAGS[i].toLowerCase())) return false;
@@ -268,6 +281,16 @@
     // ── Activation des zones (scan dynamique) ────────────────────────────────
     function activateZones() {
         var seen = [];
+
+        // 0) Textes que le serveur sait reecrire : il leur a pose une reference.
+        //    Ceux-la se modifient directement, sans passer par une suggestion.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-djs-ref]'), function (el) {
+            if (isExcluded(el)) return;
+            if (el.dataset.djsZone) return;
+            if (!(el.innerText || '').trim()) return;
+            seen.push(el);
+            markZone(el, 'text', labelFor(el, 'text'));
+        });
 
         // 1) Textes
         var textSelector = TEXT_TAGS.join(',') + ',' + BUTTON_SEL;
@@ -394,24 +417,58 @@
             label:   el.dataset.djsLabel,
             type:    type,
             current: current,
+            // Presentes seulement si le serveur sait ou ce texte est range.
+            ref:     el.dataset.djsRef || '',
+            sig:     el.dataset.djsSig || '',
+            html:    el.innerHTML,
             el:      el,
         };
         showModal(currentZone);
     }
 
     // ── Modal ────────────────────────────────────────────────────────────────
+    function estDirect(zone) { return !!(zone && zone.ref && zone.type !== 'image'); }
+
+    function libelleBouton(zone) {
+        return estDirect(zone) ? 'Enregistrer' : 'Envoyer la suggestion ➜';
+    }
+
     function showModal(zone) {
+        var direct = estDirect(zone);
+        document.getElementById('djs-modal-title').textContent =
+            direct ? 'Modifier ce texte' : 'Proposer une modification';
         document.getElementById('djs-zone-label').textContent = zone.label;
         document.getElementById('djs-feedback').className     = '';
         document.getElementById('djs-feedback').textContent   = '';
         document.getElementById('djs-note').value             = '';
         document.getElementById('djs-submit').disabled        = false;
-        document.getElementById('djs-submit').textContent     = 'Envoyer la suggestion ➜';
+        document.getElementById('djs-submit').textContent     = libelleBouton(zone);
 
         var currentDisplay = document.getElementById('djs-current-display');
         var proposedArea   = document.getElementById('djs-proposed');
+        var directArea     = document.getElementById('djs-direct');
         var fileWrap       = document.getElementById('djs-file-wrap');
         var proposedLabel  = document.getElementById('djs-proposed-label');
+        var currentLabel   = document.getElementById('djs-current-label');
+        var noteWrap       = document.getElementById('djs-note-wrap');
+
+        // En edition directe, le champ contient deja le texte en place :
+        // reafficher « contenu actuel » et demander une note n'aurait pas de sens.
+        currentLabel.style.display   = direct ? 'none' : 'block';
+        currentDisplay.style.display = direct ? 'none' : 'block';
+        noteWrap.style.display       = direct ? 'none' : 'block';
+
+        if (direct) {
+            directArea.innerHTML       = zone.html || '';
+            directArea.style.display   = 'block';
+            proposedArea.style.display = 'none';
+            fileWrap.style.display     = 'none';
+            proposedLabel.textContent  = 'Texte affiché sur le site';
+            document.getElementById('djs-overlay').classList.remove('djs-hidden');
+            setTimeout(function () { directArea.focus(); }, 50);
+            return;
+        }
+        directArea.style.display = 'none';
 
         if (zone.type === 'image') {
             currentDisplay.innerHTML = zone.current
@@ -451,7 +508,18 @@
         feedback.className = '';
         feedback.textContent = '';
 
-        if (currentZone.type === 'image') {
+        if (estDirect(currentZone)) {
+            var champ = document.getElementById('djs-direct');
+            if (!(champ.textContent || '').trim()) {
+                showError(feedback, submitBtn, 'Le texte ne peut pas rester vide.');
+                return;
+            }
+            if (champ.innerHTML.trim() === (currentZone.html || '').trim()) {
+                showError(feedback, submitBtn, "Le texte n'a pas changé.");
+                return;
+            }
+            sendDirect(currentZone, champ.innerHTML, submitBtn, feedback);
+        } else if (currentZone.type === 'image') {
             sendImage(currentZone, note, submitBtn, feedback);
         } else {
             var proposed = (document.getElementById('djs-proposed').value || '').trim();
@@ -471,7 +539,30 @@
         feedback.className   = 'djs-error';
         feedback.textContent = '✗ ' + msg;
         btn.disabled         = false;
-        btn.textContent      = 'Envoyer la suggestion ➜';
+        btn.textContent      = libelleBouton(currentZone);
+    }
+
+    // ── Ecriture directe dans la page ────────────────────────────────────────
+    function sendDirect(zone, html, btn, feedback) {
+        fetch(DJS.restUrl + 'texte', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': DJS.nonce },
+            body: JSON.stringify({ ref: zone.ref, html: html, empreinte: zone.sig }),
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+            if (!res.ok || !res.d.success) {
+                throw new Error((res.d && res.d.message) || 'Une erreur est survenue.');
+            }
+            // La page affiche immediatement le nouveau texte.
+            zone.el.innerHTML      = res.d.html;
+            zone.el.dataset.djsSig = res.d.empreinte;
+            feedback.className     = 'djs-success';
+            feedback.textContent   = '✓ Texte modifié sur le site.';
+            btn.textContent        = 'Enregistré ✓';
+            setTimeout(closeModal, 1600);
+        })
+        .catch(function (e) { showError(feedback, btn, e.message); });
     }
 
     function sendText(zone, proposed, note, btn, feedback) {
@@ -531,10 +622,38 @@
                           .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    // ── Accroches fournies par le serveur ────────────────────────────────────
+    // Pour ce qui ne vit pas dans le corps de la page (titre, description de
+    // fiche), l'attribut ne peut pas etre pose a la source sans abimer les
+    // autres usages du meme texte : le serveur indique ou trouver l'element.
+    function poserAncrages() {
+        (DJS.ancrages || []).forEach(function (a) {
+            var el = document.querySelector(a.selecteur);
+            if (!el || el.dataset.djsRef) return;
+            el.dataset.djsRef = a.ref;
+            el.dataset.djsSig = a.sig;
+        });
+    }
+
+    // ── Arrivee depuis la page « Les textes du site » ────────────────────────
+    // L'adresse se termine par #djs-p15-7 : on amene le texte sous les yeux.
+    function viserTexteDeLAdresse() {
+        var h = (location.hash || '').replace(/^#/, '');
+        if (h.indexOf('djs-') !== 0) return;
+        var ref = decodeURIComponent(h.slice(4));
+        var el = document.querySelector('[data-djs-ref="' + ref.replace(/"/g, '') + '"]');
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('djs-vise');
+        setTimeout(function () { el.classList.remove('djs-vise'); }, 4000);
+    }
+
     // ── Init ─────────────────────────────────────────────────────────────────
+    function demarrer() { poserAncrages(); buildUI(); viserTexteDeLAdresse(); }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', buildUI);
+        document.addEventListener('DOMContentLoaded', demarrer);
     } else {
-        buildUI();
+        demarrer();
     }
 }());

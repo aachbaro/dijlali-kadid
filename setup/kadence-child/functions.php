@@ -8,6 +8,98 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_stylesheet_directory() . '/admin-simplify.php';
+require_once get_stylesheet_directory() . '/client-gestion.php';
+require_once get_stylesheet_directory() . '/client-textes.php';
+require_once get_stylesheet_directory() . '/client-apports.php';
+require_once get_stylesheet_directory() . '/client-emplacements.php';
+
+/**
+ * Phrase ecrite dans un gabarit, modifiable par le client.
+ *
+ * Le defaut reste dans le gabarit : si l'extension est desactivee, la page
+ * s'affiche exactement comme avant.
+ */
+function djs_phrase( string $cle, string $defaut ): string {
+	if ( ! function_exists( 'djs_texte_theme' ) ) { return $defaut; }
+	$v = djs_texte_theme( $cle );
+	return '' !== trim( $v ) ? $v : $defaut;
+}
+
+/** Attributs du mode edition pour une phrase de gabarit. */
+function djs_attributs_texte( string $ref ): string {
+	if ( ! function_exists( 'djs_peut_editer_textes' ) || ! djs_peut_editer_textes() ) { return ''; }
+	if ( ! function_exists( 'djs_valeur_actuelle' ) ) { return ''; }
+	$valeur = djs_valeur_actuelle( $ref );
+	if ( null === $valeur ) { return ''; }
+	return sprintf(
+		' data-djs-ref="%s" data-djs-sig="%s"',
+		esc_attr( $ref ),
+		esc_attr( djs_empreinte( $valeur ) )
+	);
+}
+
+/**
+ * Le Journal n'est visible que lorsqu'il contient au moins un article publie.
+ * L'item reste dans les menus WordPress : il reapparait donc automatiquement
+ * des que Djilali publie son premier article, sans nouvelle intervention.
+ */
+function galerie_has_published_articles(): bool {
+    $counts = wp_count_posts( 'post' );
+
+    return isset( $counts->publish ) && (int) $counts->publish > 0;
+}
+
+add_filter( 'wp_nav_menu_objects', function ( array $items ): array {
+    if ( galerie_has_published_articles() ) {
+        return $items;
+    }
+
+    return array_values( array_filter( $items, function ( $item ): bool {
+        if ( 'post_type' !== $item->type || 'page' !== $item->object ) {
+            return true;
+        }
+
+        $page = get_post( (int) $item->object_id );
+        if ( ! $page instanceof WP_Post ) {
+            return true;
+        }
+
+        return ! in_array( $page->post_name, [ 'blog', 'blog-en', 'blog-2' ], true );
+    } ) );
+}, 20 );
+
+add_shortcode( 'galerie_journal_if_posts', function (): string {
+    if ( ! galerie_has_published_articles() ) {
+        return '';
+    }
+
+    $blog = get_page_by_path( 'blog', OBJECT, 'page' );
+    $url  = $blog instanceof WP_Post ? get_permalink( $blog ) : get_post_type_archive_link( 'post' );
+
+    $articles = new WP_Query( [
+        'post_type'           => 'post',
+        'post_status'         => 'publish',
+        'posts_per_page'      => 3,
+        'ignore_sticky_posts' => true,
+    ] );
+    $list = '<ul class="mvp-latest-posts">';
+    while ( $articles->have_posts() ) {
+        $articles->the_post();
+        $list .= '<li><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a>';
+        if ( has_excerpt() ) {
+            $list .= '<p>' . esc_html( get_the_excerpt() ) . '</p>';
+        }
+        $list .= '</li>';
+    }
+    wp_reset_postdata();
+    $list .= '</ul>';
+
+    return '<section class="mvp-section galerie-journal">'
+        . '<div class="mvp-section__head"><div><p class="mvp-kicker">Journal</p>'
+        . '<h2>Derniers articles</h2></div><a href="' . esc_url( (string) $url ) . '">Lire le journal</a></div>'
+        . $list
+        . '</section>';
+} );
 
 add_filter( 'body_class', function ( array $classes ): array {
     if ( ! is_singular( 'page' ) ) {

@@ -197,8 +197,42 @@ while ( have_posts() ) :
 
                 <!-- Certificat d'authenticité -->
                 <?php if ( ! $is_service && '1' === $cert ) : ?>
-                <div class="artwork-certificate">
-                    Livré avec certificat d'authenticité signé
+                <div class="artwork-certificate"
+                     <?php echo djs_attributs_texte( 'theme:oeuvre_certificat' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+                    <?php echo esc_html( djs_phrase( 'oeuvre_certificat', "Livré avec certificat d'authenticité signé" ) ); ?>
+                </div>
+                <?php endif; ?>
+
+                <!-- Description -->
+                <?php
+                // Le commentaire saisi par l'artiste vit dans post_excerpt
+                // (champ « Votre commentaire » du gestionnaire de galerie).
+                // Il n'etait affiche nulle part sur la fiche.
+                $desc_courte = trim( (string) $product->get_short_description() );
+                $desc_longue = trim( (string) $product->get_description() );
+
+                // Pour une prestation, le resume court est parfois genere
+                // automatiquement a partir de la duree et du format, deja
+                // presents dans le tableau de metadonnees ci-dessus.
+                if ( $is_service && '' !== $desc_courte ) {
+                    $auto = implode( ' - ', array_filter( [ $service_duration, $service_format ] ) );
+                    if ( '' !== $auto && $auto === $desc_courte ) {
+                        $desc_courte = '';
+                    }
+                }
+
+                if ( '' !== $desc_courte || '' !== $desc_longue ) : ?>
+                <div class="artwork-single__description">
+                    <?php if ( '' !== $desc_courte ) : ?>
+                    <div class="artwork-single__description-lead">
+                        <?php echo wp_kses_post( wpautop( $desc_courte ) ); ?>
+                    </div>
+                    <?php endif; ?>
+                    <?php if ( '' !== $desc_longue ) : ?>
+                    <div class="artwork-single__description-body">
+                        <?php echo wp_kses_post( wpautop( $desc_longue ) ); ?>
+                    </div>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 
@@ -213,32 +247,25 @@ while ( have_posts() ) :
                             <?php echo 'reserved' === $artwork_status ? 'Œuvre réservée' : 'Œuvre vendue'; ?>
                         </button>
                         <p class="artwork-sold-message">
-                            Cette œuvre n'est plus disponible.
+                            <span <?php echo djs_attributs_texte( 'theme:oeuvre_vendue' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>><?php
+                                echo esc_html( djs_phrase( 'oeuvre_vendue', "Cette œuvre n'est plus disponible." ) );
+                            ?></span>
                             <a href="<?php echo esc_url( get_permalink( get_page_by_path( 'contact' ) ) ); ?>">
                                 Contactez-moi</a> pour des œuvres similaires.
                         </p>
                     </div>
                 <?php endif; ?>
 
-                <!-- Description -->
-                <?php $desc = $product->get_description(); if ( $desc || get_the_content() ) : ?>
-                <div class="artwork-single__description">
-                    <?php
-                    if ( $desc ) {
-                        echo wp_kses_post( wpautop( $desc ) );
-                    } else {
-                        the_content();
-                    }
-                    ?>
-                </div>
-                <?php endif; ?>
-
                 <!-- Info livraison -->
                 <div class="artwork-shipping-info">
                     <?php if ( $is_service ) : ?>
-                    <p>Prestation réservable selon disponibilités. Les créneaux définitifs seront gérés avec Amelia.</p>
+                    <p <?php echo djs_attributs_texte( 'theme:presta_livraison' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>><?php
+                        echo esc_html( djs_phrase( 'presta_livraison', 'Prestation réservable selon disponibilités. Les créneaux définitifs seront gérés avec Amelia.' ) );
+                    ?></p>
                     <?php else : ?>
-                    <p>Emballage soigné adapté aux œuvres d'art, expédition sécurisée.</p>
+                    <p <?php echo djs_attributs_texte( 'theme:oeuvre_livraison' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>><?php
+                        echo esc_html( djs_phrase( 'oeuvre_livraison', "Emballage soigné adapté aux œuvres d'art, expédition sécurisée." ) );
+                    ?></p>
                     <?php endif; ?>
                 </div>
 
@@ -287,7 +314,11 @@ while ( have_posts() ) :
         if ( $related->have_posts() ) :
         ?>
         <section class="related-artworks">
-            <h2 class="related-artworks__title"><?php echo $is_service ? 'Autres prestations' : 'Vous aimerez aussi'; ?></h2>
+            <?php $cle_similaires = $is_service ? 'presta_similaires' : 'oeuvre_similaires'; ?>
+            <h2 class="related-artworks__title"
+                <?php echo djs_attributs_texte( 'theme:' . $cle_similaires ); // phpcs:ignore WordPress.Security.EscapeOutput ?>><?php
+                echo esc_html( djs_phrase( $cle_similaires, $is_service ? 'Autres prestations' : 'Vous aimerez aussi' ) );
+            ?></h2>
             <div class="artworks-grid">
                 <?php while ( $related->have_posts() ) : $related->the_post();
                     $rel_id      = get_the_ID();

@@ -849,7 +849,33 @@ input[type="submit"]:hover {
 .artwork-single__description {
     color: var(--color-text-muted);
     line-height: var(--leading-body);
-    margin-bottom: var(--sp-lg);
+    margin: 0 0 var(--sp-md);
+}
+
+/* Le commentaire de l'artiste porte la fiche : on le rend plus present
+   que le texte complementaire qui le suit. */
+.artwork-single__description-lead {
+    color: var(--color-text);
+}
+
+.artwork-single__description-body {
+    margin-top: var(--sp-sm);
+}
+
+/* Le bouton d'achat vient apres le texte : il lui faut de l'air pour ne
+   pas se coller au dernier paragraphe. */
+.artwork-single__add-to-cart,
+.artwork-single__sold-notice {
+    margin-top: var(--sp-lg);
+}
+
+.artwork-single__add-to-cart form.cart {
+    margin-bottom: 0;
+}
+
+.artwork-single__description-lead p:last-child,
+.artwork-single__description-body p:last-child {
+    margin-bottom: 0;
 }
 
 .artwork-sold-message {
