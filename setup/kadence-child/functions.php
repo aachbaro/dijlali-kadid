@@ -120,8 +120,18 @@ add_action( 'wp_enqueue_scripts', function (): void {
         'kadence-child-style',
         get_stylesheet_uri(),
         [ 'kadence-global' ],
-        wp_get_theme()->get( 'Version' )
+        (string) filemtime( get_stylesheet_directory() . '/style.css' )
     );
+
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+        wp_enqueue_script(
+            'galerie-mosaique',
+            get_stylesheet_directory_uri() . '/assets/galerie-mosaique.js',
+            [],
+            (string) filemtime( get_stylesheet_directory() . '/assets/galerie-mosaique.js' ),
+            true
+        );
+    }
 
     // Raleway (logo + titres, élégant et sobre)
     // DM Sans (corps de texte, navigation)
@@ -307,24 +317,29 @@ JS
 // ── Support thème ──────────────────────────────────────────
 add_action( 'after_setup_theme', function (): void {
     add_theme_support( 'post-thumbnails' );
-    add_image_size( 'artwork-card', 720, 900, true );     // Grille galerie, net sur écrans Retina
+    add_image_size( 'artwork-card', 720, 900, false );    // Conserver le format des nouvelles images.
     add_image_size( 'artwork-main', 1200, 1500, false );  // Fiche œuvre (ratio 4:5)
 } );
 
 // Images WooCommerce : éviter que la galerie étire les miniatures 300px par défaut.
 add_filter( 'single_product_archive_thumbnail_size', function () {
-    if ( function_exists( 'is_shop' ) && is_shop() ) {
-        return 'artwork-main';
-    }
-
-    return 'artwork-card';
+    // Cette taille non recadree existe deja : pas de regeneration des anciens medias.
+    return 'artwork-main';
 }, 20 );
+
+// Les tailles automatiques imposent une containment qui fausse la hauteur de la mosaique.
+add_filter( 'wp_img_tag_add_auto_sizes', function ( bool $ajouter ): bool {
+    if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_product() ) ) {
+        return false;
+    }
+    return $ajouter;
+} );
 
 add_filter( 'woocommerce_get_image_size_thumbnail', function ( array $size ): array {
     return [
         'width'  => 720,
         'height' => 900,
-        'crop'   => 1,
+        'crop'   => 0,
     ];
 }, 20 );
 

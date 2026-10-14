@@ -96,7 +96,7 @@ while ( have_posts() ) :
                 <?php if ( count( $all_ids ) > 1 ) : ?>
                 <div class="artwork-single__thumbnails" role="list">
                     <?php foreach ( $all_ids as $i => $img_id ) :
-                        $t_src  = wp_get_attachment_image_url( $img_id, 'thumbnail' );
+                        $t_src  = wp_get_attachment_image_url( $img_id, 'medium' );
                         $t_full = wp_get_attachment_image_url( $img_id, 'artwork-main' );
                         $t_max  = wp_get_attachment_image_url( $img_id, 'full' );
                         $t_alt  = get_post_meta( $img_id, '_wp_attachment_image_alt', true ) ?: get_the_title();
@@ -334,7 +334,7 @@ while ( have_posts() ) :
 
                     <a href="<?php the_permalink(); ?>" class="artwork-card__image">
                         <?php if ( has_post_thumbnail() ) :
-                            the_post_thumbnail( 'artwork-card', [ 'loading' => 'lazy' ] );
+                            the_post_thumbnail( 'artwork-main', [ 'loading' => 'lazy' ] );
                         else : ?>
                             <img src="<?php echo esc_url( wc_placeholder_img_src() ); ?>"
                                  alt="<?php the_title_attribute(); ?>" loading="lazy">
