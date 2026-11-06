@@ -23,3 +23,5 @@ docker/backups/
 docker/.env.prod*
 !docker/.env.prod.example
 *.avant-*
+design-lab/.cache/
+design-lab/__pycache__/

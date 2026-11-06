@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Lab · Galerie Djilali Kadid</title>
+<link rel="stylesheet" href="/atelier.css">
+<script src="/guide.js" defer></script>
+<script src="/atelier.js" defer></script>
+</head>
+<body>
+<header class="barre">
+  <div class="marque"><span class="embleme" aria-hidden="true">DL</span><div><h1>Design Lab</h1><p>Galerie Djilali Kadid · Atelier local</p></div></div>
+  <p id="capture" class="provenance">Aperçu local</p>
+</header>
+<main class="bureau">
+  <section class="toile" aria-label="Aperçu du site">
+    <div class="outils">
+      <label>Page <select id="page"><option value="accueil">Accueil</option><option value="galerie">Galerie</option><option value="oeuvre">Une œuvre</option><option value="a-propos">À propos</option><option value="prestations">Prestations</option><option value="contact">Contact</option></select></label>
+      <label>Écran <select id="largeur"><option value="auto">Disponible</option><option value="1200">Ordinateur · 1 200 px</option><option value="768">Tablette · 768 px</option><option value="390">Mobile · 390 px</option></select></label>
+      <button type="button" id="viser" aria-pressed="false">Sélectionner un élément</button>
+      <button type="button" id="comparer" aria-pressed="false">Voir l’original</button>
+      <button type="button" id="presentation" aria-pressed="false">Mode présentation</button>
+    </div>
+    <div id="support" class="support"><div id="fenetre"><iframe id="site" title="Aperçu local de la galerie" src="/apercu/accueil.html" sandbox="allow-same-origin allow-scripts"></iframe></div></div>
+  </section>
+  <aside class="panneau" aria-label="Outils de création">
+    <nav class="onglets" aria-label="Outils"><button data-panneau="inspecteur" aria-pressed="true">Inspecteur</button><button data-panneau="variantes" aria-pressed="false">Variantes</button><button data-panneau="antisèche" aria-pressed="false">Antisèche</button><button data-panneau="exercices" aria-pressed="false">Exercices</button></nav>
+    <section id="inspecteur" class="panneau-contenu">
+      <h2>Inspecter et essayer</h2>
+      <p id="selection" class="aide">Clique sur « Sélectionner un élément », puis sur un titre, une image ou un bloc.</p>
+      <div id="element" hidden>
+        <div class="actions"><button id="parent" type="button">Bloc parent ↑</button><button id="reviser" type="button">Sélectionner à nouveau</button></div>
+        <details><summary>Styles calculés et sources</summary><dl id="mesures"></dl><p id="origine-element" class="aide"></p><div id="sources"></div><details><summary>Règles chargées qui ciblent cet élément</summary><div id="regles-lues"></div></details></details>
+      </div>
+      <form id="edition" hidden>
+        <label for="selecteur">Sélecteur CSS</label><input id="selecteur" type="text" required spellcheck="false">
+        <div class="deux"><label>Zone<select id="portee"><option value="site">Toutes les pages</option><option value="page">Cette page / ce type de page</option></select></label><label>Écran<select id="media"><option value="tous">Tous</option><option value="mobile">Mobile (≤ 767 px)</option></select></label></div>
+        <label for="propriete">Propriété</label><select id="propriete"></select>
+        <label for="valeur">Valeur</label>
+        <div class="valeur"><input id="valeur" type="text" placeholder="Ex. 44px, 2rem ou #8b7355" spellcheck="false" required><input id="couleur" type="color" title="Choisir une couleur" aria-label="Choisir une couleur" value="#8b7355" hidden></div>
+        <p id="reference-valeur" class="aide"></p><div id="raccourcis" class="actions"></div>
+        <label class="case"><input type="checkbox" id="priorite"> Rendre la règle prioritaire (<code>!important</code>)</label>
+        <p id="brouillon" class="aide" aria-live="polite"></p>
+        <div class="actions"><button type="submit" class="fort">Ajouter à l’essai</button><button type="button" id="effacer-brouillon">Annuler l’aperçu</button></div>
+      </form>
+    </section>
+    <section id="variantes" class="panneau-contenu" hidden>
+      <h2>Comparer et garder</h2><p class="aide">L’essai et les variantes restent dans ce navigateur. Le CSS exporté peut être repris dans le thème enfant après validation.</p>
+      <div class="actions"><button id="annuler">Annuler</button><button id="refaire">Rétablir</button><button id="vider">Vider l’essai</button></div>
+      <div id="regles-essai"></div>
+      <form id="enregistrer"><label for="nom">Nom de la variante</label><input id="nom" required maxlength="60" placeholder="Ex. Galerie plus aérée"><button class="fort">Enregistrer une variante</button></form>
+      <div id="liste-variantes"></div>
+      <label for="export">CSS de l’essai</label><textarea id="export" readonly rows="8" spellcheck="false"></textarea>
+      <div class="actions"><button id="copier">Copier le CSS</button><button id="telecharger">Télécharger .css</button></div>
+    </section>
+    <section id="antisèche" class="panneau-contenu" hidden>
+      <h2>Antisèche CSS et HTML</h2>
+      <label for="recherche">Que veux-tu modifier ?</label><input type="search" id="recherche" placeholder="Ex. espacer les tableaux, centrer…">
+      <div id="fiches"></div>
+    </section>
+    <section id="exercices" class="panneau-contenu" hidden>
+      <h2>Répéter le rendez-vous</h2><p id="avancement" class="aide"></p><div id="programme"></div>
+    </section>
+    <p id="message" class="message" role="status"></p>
+  </aside>
+</main>
+</body>
+</html>
