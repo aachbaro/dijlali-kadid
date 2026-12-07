@@ -49,8 +49,10 @@ locaux, son accès passe par Next, qui conserve la clé exclusivement côté ser
 Le relais refuse les hôtes externes et les écritures venant d’une autre origine.
 Il n’est pas destiné à une exposition publique sans authentification dédiée.
 
-Les textes publics viennent de l’ancien site : notices des œuvres et paragraphe
-consacré à la peinture sur « Le peintre », sans réécriture. Ne pas inventer de
+Les textes publics viennent de l’ancien site : notices des œuvres et biographie
+complète transmise par Djilali dans sa demande n° 505 du 11 octobre 2026.
+Le fichier `backend/migration_wp/contenus/biographie-djilali.txt` conserve ses mots,
+sans le message personnel adressé à Adam. Ne pas inventer de
 slogan, de poème ou de présentation. L’accueil privilégie uniquement les images.
 La mosaïque occupe la largeur disponible, sans numérotation ; les titres se
 révèlent au survol ou à la prise de focus au clavier.

@@ -51,8 +51,8 @@ class Command(BaseCommand):
             objets.append({"type":"terme","id":t.ancien_id,"data":d})
         page=PageImportee.objects.filter(statut="publish",chemin="/a-propos/").first()
         if page:
-            texte=texte_brut(page.html_original).split("\n\n")
-            paragraphes=[p for p in texte if any(m in p.lower()for m in ("profondément attaché","ses techniques","rencontre avec venise","chaque gouache","sensation pure"))]
+            texte=(Path(__file__).resolve().parents[2]/"contenus"/"biographie-djilali.txt").read_text(encoding="utf-8")
+            paragraphes=[p.strip()for p in texte.split("\n\n")if p.strip()]
             objets.append({"type":"page","id":page.origine.ancien_id,"data":{"post":{"post_title":"Le peintre","post_status":"publish","post_content":"".join("<p>"+html.escape(p)+"</p>"for p in paragraphes)},"meta":{},"langue":"fr","chemin":"/a-propos/"}})
         counts={}
         with (racine/"records.jsonl").open("w",encoding="utf-8")as f:

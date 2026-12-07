@@ -9,6 +9,7 @@ export default function Hero(){
   {hero?.image&&<div className="hero-tableau">
    <Link href={hero.chemin}className="hero-image" data-reglage="oeuvre_accueil" aria-label={"Découvrir "+hero.titre}><img src={hero.image.url}alt={hero.image.alt}width={hero.image.largeur}height={hero.image.hauteur}fetchPriority="high"/><span className="cartel"><span>{hero.titre}</span><span aria-hidden="true">↗</span></span></Link>
   </div>}
+  <span className="hero-nom-superpose"aria-hidden="true">Djilali Kadid</span>
   <a className="defiler-peintures"href="#oeuvres"aria-label="Voir les peintures"><span aria-hidden="true">↓</span></a>
  </section>;
 }

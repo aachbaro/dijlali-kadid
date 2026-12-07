@@ -141,7 +141,5 @@ def image(request,ident):
 
 @require_GET
 def peintre(request):
-    page=PageImportee.objects.filter(statut="publish",chemin="/a-propos/").first()
-    paragraphes=texte_brut(page.html_original).split("\n\n") if page else []
-    selection=[p for p in paragraphes if any(m in p.lower() for m in ("profondément attaché","ses techniques","rencontre avec venise","chaque gouache","sensation pure"))]
-    return reponse({"paragraphes":selection})
+    texte=(Path(__file__).parent/"contenus"/"biographie-djilali.txt").read_text(encoding="utf-8")
+    return reponse({"paragraphes":[p.strip()for p in re.split(r"\n\s*\n",texte)if p.strip()]})
