@@ -1,8 +1,44 @@
 # V2 — première tranche : données et backend privé
 
-Cette branche ne remplace pas WordPress. Elle fournit un socle Django/DRF avec
-PostgreSQL et un export/import vérifié. **Le frontend React/Next.js, l'administration
-de Djilali et le studio ne sont pas encore implémentés.**
+Cette branche ne remplace pas WordPress. Elle fournit Django/DRF, PostgreSQL,
+l'import vérifié et **la galerie Next.js avec les fiches des œuvres**.
+L'administration de Djilali, les autres pages et le studio restent à développer.
+
+## Voir la galerie privée
+
+Sur ce PC, double-cliquer sur `lancer-v2.bat` à la racine du dépôt. Il ouvre un
+tunnel SSH puis **http://127.0.0.1:8797/galerie/**. Le serveur doit être accessible
+sur le réseau local. Le lanceur réutilise un aperçu déjà connecté.
+
+Sur le serveur, depuis le dossier V2 privé et avec sa configuration existante :
+
+```bash
+docker compose -f compose.yml -f compose.apercu.yml up -d --build api frontend
+```
+
+Le frontend seul possède un port **loopback** et un réseau de passerelle. Django et
+PostgreSQL restent sur le réseau interne ; le frontend ne reçoit aucun secret de
+la base ou du site WordPress. Aucun domaine ou tunnel Cloudflare n'est modifié.
+L'aperçu porte `noindex` et un `robots.txt` fermé. Les liens Prestations, À propos
+et Contact ouvrent le site actuel ; ces pages ne sont pas encore reconstruites.
+
+La galerie FR reprend les 25 œuvres publiées sur trois pages (12/12/1), leurs URL,
+polices locales, images entières, cartels au survol et fondu. Les fiches affichent
+prix, dimensions, année, technique et textes disponibles, avec agrandissement.
+Les montants sont affichés en euros sans conversion de prix. Aucun achat possible.
+La traduction complète de la navigation et des routes EN reste à faire.
+
+L'API catalogue renvoie uniquement des champs explicitement publics des œuvres
+publiées. Elle ne sert une image que si elle est référencée par l'une d'elles,
+validée par empreinte et format raster, et absente des fichiers d'apports privés.
+Les formats JPEG multivues MPO présents dans les originaux sont pris en charge.
+Le chemin du fichier, les comptes, messages et documents ne sont pas exposés.
+
+Contrôle HTTP des trois pages, 25 fiches, images et routes inconnues :
+
+```powershell
+python v2/outils/verifier-apercu.py
+```
 
 ## État vérifié le 7 décembre 2026
 
@@ -17,9 +53,9 @@ de Djilali et le studio ne sont pas encore implémentés.**
 - Second import : zéro création, zéro modification, 3 923 inchangés.
 - Les messages restent archivés, à trier et inactifs. Tous les médias sont privés
   par défaut. Les comptes importés sont des archives, pas des comptes Django actifs.
-- Tests : simulation sans écriture, idempotence, source modifiée, conflit V2,
+- 20 tests sur SQLite et PostgreSQL : simulation sans écriture, idempotence, source modifiée, conflit V2,
   corruption, traversée de chemins, doublon, relation absente, sources distinctes,
-  absence sans suppression et permissions API.
+  absence sans suppression, permissions API et accès aux médias du catalogue.
 
 Les produits, pages, médias et messages ont une projection Django dédiée. Le reste
 est conservé dans `EnregistrementSource` : les fonctionnalités métiers de ventes,
@@ -59,14 +95,15 @@ docker compose -f compose.yml run --rm api python manage.py importer_wordpress /
 docker compose -f compose.yml run --rm api python manage.py test migration_wp
 ```
 
-Le réseau Compose est interne, sans port publié. La base et le volume
+Le réseau Compose principal est interne, sans port publié. L'override d'aperçu
+ajoute uniquement le frontend décrit plus haut. La base et le volume
 `djilali-v2_postgres_v2` sont indépendants de la V1. Le lot est monté en lecture
 seule. Aucune connexion MySQL de production, clé Stripe, configuration SMTP ou
 configuration Cloudflare n'est fournie à Django. Les emails sont interceptés en
 mémoire ; aucune route de paiement n'existe.
 
 Pour lancer l'API sur ce réseau privé : `docker compose up -d api`. Sa seule route
-actuelle, `/api/prive/imports/inventaire/`, exige un compte Django staff et ne renvoie
+privée, `/api/prive/imports/inventaire/`, exige un compte Django staff et ne renvoie
 que des agrégats. Aucun compte n'est créé automatiquement ; aucun accès public ni
 authentification de production n'est configuré.
 
@@ -91,5 +128,5 @@ PostgreSQL applicatif sans privilèges de superutilisateur, HTTPS, cookies sécu
 2FA, gestion des comptes, stockage médias applicatif et sauvegarde V2 à ajouter.
 Ne pas considérer cette tranche comme un site prêt à publier.
 
-Prochaine tranche : API de lecture structurée et galerie Next.js avec une fiche
-œuvre, en gardant les URL, textes, photos et proportions existants.
+Prochaine tranche : autres pages et édition d'une œuvre en brouillon, avant
+l'extension du studio de design et la publication.

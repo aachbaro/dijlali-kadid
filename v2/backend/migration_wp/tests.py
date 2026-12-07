@@ -91,3 +91,68 @@ class ImportationTests(TestCase):
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.json()["messages_actifs"],0)
         self.assertNotContains(r,"Message de test synthétique")
+
+class CatalogueTests(TestCase):
+    ecrire=ImportationTests.ecrire
+    manifeste_ecrire=ImportationTests.manifeste_ecrire
+    def setUp(self):
+        ImportationTests.setUp(self)
+        from PIL import Image
+        Image.new("RGB",(20,30),(140,110,80)).save(self.racine/"files/image.jpg")
+        self.ecrire();importer(self.racine)
+        self.reglage=self.settings(DJILALI_EXPORT_ROOT=self.racine)
+        self.reglage.enable();self.addCleanup(self.reglage.disable)
+    def test_catalogue_limite_aux_champs_publics_et_images_verifiees(self):
+        r=self.client.get("/api/catalogue/oeuvres/")
+        self.assertEqual(r.status_code,200)
+        oeuvre=r.json()["resultats"][0]
+        self.assertEqual(oeuvre["titre"],"Œuvre de test")
+        self.assertEqual(oeuvre["image"]["largeur"],20)
+        self.assertNotIn("meta",oeuvre)
+        self.assertNotContains(r,"Message de test synthétique")
+        self.assertIn("noindex",r.headers["X-Robots-Tag"])
+    def test_detail_prix_et_texte_preserves_sans_script(self):
+        ObjetCatalogue.objects.update(description="<p>Texte exact</p><script>NE_PAS_AFFICHER()</script>")
+        r=self.client.get("/api/catalogue/oeuvres/oeuvre-de-test/")
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["description"],"Texte exact")
+        self.assertEqual(r.json()["prix"],"550.0000")
+    def test_brouillon_et_ses_images_inaccessibles(self):
+        from .models import MediaImporte
+        media=MediaImporte.objects.get()
+        ObjetCatalogue.objects.update(statut="draft")
+        self.assertEqual(self.client.get("/api/catalogue/oeuvres/").json()["total"],0)
+        self.assertEqual(self.client.get("/api/catalogue/oeuvres/oeuvre-de-test/").status_code,404)
+        self.assertEqual(self.client.get(f"/api/catalogue/medias/{media.pk}/").status_code,404)
+    def test_fichier_servi_sans_ouvrir_un_chemin_arbitraire(self):
+        r=self.client.get("/api/catalogue/oeuvres/").json()
+        ident=r["resultats"][0]["image"]["id"]
+        image=self.client.get(f"/api/catalogue/medias/{ident}/")
+        self.assertEqual(image.status_code,200)
+        self.assertEqual(image.headers["Content-Type"],"image/jpeg")
+        self.assertTrue(b"".join(image.streaming_content))
+        self.assertEqual(self.client.get("/api/catalogue/medias/9999/").status_code,404)
+    def test_apport_prive_non_expose_meme_reference_par_une_oeuvre(self):
+        self.objets.append({"type":"djs_apport","id":"40","data":{"meta":{"_apport_fichiers":["10"]}}})
+        self.ecrire();importer(self.racine)
+        self.assertIsNone(self.client.get("/api/catalogue/oeuvres/").json()["resultats"][0]["image"])
+    def test_media_corrompu_apres_import_non_servi(self):
+        from .models import MediaImporte
+        media=MediaImporte.objects.get()
+        (self.racine/"files/image.jpg").write_bytes(b"donnees non verifiees")
+        self.assertEqual(self.client.get(f"/api/catalogue/medias/{media.pk}/").status_code,404)
+    def test_jpeg_multivue_mpo_utilise_par_une_oeuvre(self):
+        from PIL import Image
+        from .models import MediaImporte
+        Image.new("RGB",(20,30)).save(self.racine/"files/image.jpg",format="MPO",save_all=True,append_images=[Image.new("RGB",(20,30))])
+        self.ecrire();importer(self.racine)
+        media=MediaImporte.objects.get()
+        r=self.client.get(f"/api/catalogue/medias/{media.pk}/")
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.headers["Content-Type"],"image/jpeg")
+        self.assertTrue(b"".join(r.streaming_content))
+    def test_routes_inconnues_pagination_et_lecture_seule(self):
+        self.assertEqual(self.client.get("/api/catalogue/oeuvres/inconnue/").status_code,404)
+        self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=0").status_code,400)
+        self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=2").status_code,404)
+        self.assertEqual(self.client.post("/api/catalogue/oeuvres/",{}).status_code,405)

@@ -1,0 +1,140 @@
+import hashlib
+import re
+import warnings
+from functools import lru_cache
+from html.parser import HTMLParser
+from pathlib import Path
+from django.conf import settings
+from django.http import FileResponse, Http404, JsonResponse
+from django.views.decorators.http import require_GET
+from PIL import Image, UnidentifiedImageError
+from .importation import fichier_sur
+from .models import ObjetCatalogue, MediaImporte, EnregistrementSource
+
+Image.MAX_IMAGE_PIXELS = 40_000_000
+FORMATS = {"JPEG":"image/jpeg","MPO":"image/jpeg","PNG":"image/png","WEBP":"image/webp","GIF":"image/gif","AVIF":"image/avif"}
+
+class Texte(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.morceaux=[];self.masque=0
+    def handle_starttag(self,balise,attrs):
+        if balise in ("script","style","iframe","object"):self.masque+=1
+        if not self.masque and balise in ("p","br","li","h2","h3"):self.morceaux.append("\n")
+    def handle_endtag(self,balise):
+        if balise in ("script","style","iframe","object") and self.masque:self.masque-=1
+        if not self.masque and balise in ("p","li","h2","h3"):self.morceaux.append("\n")
+    def handle_data(self,texte):
+        if not self.masque:self.morceaux.append(texte)
+
+def texte_brut(html):
+    analyse=Texte();analyse.feed(html or "")
+    return "\n\n".join(x.strip() for x in "".join(analyse.morceaux).splitlines() if x.strip())
+
+def meta(objet,cle):
+    return str(objet.origine.donnees.get("meta",{}).get(cle,[""])[0])
+
+def identifiants_images(objet):
+    valeurs=[meta(objet,"_thumbnail_id"),meta(objet,"_artwork_gallery"),meta(objet,"_product_image_gallery")]
+    return list(dict.fromkeys(i for v in valeurs for i in v.split(",") if re.fullmatch(r"[1-9][0-9]*",i)))
+
+def catalogue():
+    return ObjetCatalogue.objects.select_related("origine").filter(nature="oeuvre",statut="publish").order_by("-origine__ancien_id")
+
+def images_autorisees(source):
+    ids=set()
+    for objet in catalogue().filter(origine__source=source):ids.update(identifiants_images(objet))
+    for apport in EnregistrementSource.objects.filter(source=source,type_objet="djs_apport"):
+        for liste in apport.donnees.get("meta",{}).get("_apport_fichiers",[]):
+            ids.difference_update(liste.split(","))
+    return ids
+
+@lru_cache(maxsize=256)
+def examiner(chemin,sha,taille,modification):
+    fichier=Path(chemin)
+    if taille>32_000_000:raise ValueError("Image trop volumineuse.")
+    with fichier.open("rb")as f:
+        if hashlib.file_digest(f,"sha256").hexdigest()!=sha:raise ValueError("Empreinte invalide.")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error",Image.DecompressionBombWarning)
+        with Image.open(fichier)as image:
+            largeur,hauteur=image.size;mime=FORMATS.get(image.format);image.verify()
+    if not mime:raise ValueError("Format non autorise.")
+    return largeur,hauteur,mime
+
+def fichier_image(media):
+    entree=next((f for f in media.fichiers if f["path"]==media.chemin),None)
+    if not entree:raise Http404
+    try:
+        fichier=fichier_sur(Path(settings.DJILALI_EXPORT_ROOT).resolve(),entree["path"])
+        stat=fichier.stat()
+        if stat.st_size!=entree["size"]:raise ValueError
+        dimensions=examiner(str(fichier),entree["sha256"],stat.st_size,stat.st_mtime_ns)
+    except (OSError,ValueError,UnidentifiedImageError,Image.DecompressionBombError,Image.DecompressionBombWarning):
+        raise Http404 from None
+    return fichier,dimensions,entree["sha256"]
+
+def medias_objet(objet):
+    autorises=images_autorisees(objet.origine.source)
+    resultats=[]
+    for ident in identifiants_images(objet):
+        if ident not in autorises:continue
+        media=MediaImporte.objects.select_related("origine").filter(origine__source=objet.origine.source,origine__ancien_id=ident).first()
+        if not media:continue
+        try:_,(largeur,hauteur,_),_=fichier_image(media)
+        except Http404:continue
+        resultats.append({"id":media.pk,"url":"/medias/"+str(media.pk)+"/","alt":media.texte_alternatif or objet.titre,"largeur":largeur,"hauteur":hauteur})
+    return resultats
+
+def representer(objet):
+    images=medias_objet(objet)
+    return {
+        "id":objet.pk,"titre":objet.titre,"chemin":objet.chemin,"prix":str(objet.prix) if objet.prix is not None else None,
+        "devise":objet.devise,"image":images[0] if images else None,
+    }
+
+def reponse(donnees,statut=200):
+    r=JsonResponse(donnees,status=statut)
+    r["Cache-Control"]="no-store"
+    r["X-Robots-Tag"]="noindex, nofollow"
+    return r
+
+@require_GET
+def liste(request):
+    try:
+        page=int(request.GET.get("page","1"))
+        if page<1:raise ValueError
+    except ValueError:return reponse({"detail":"Page invalide."},400)
+    objets=sorted(catalogue(),key=lambda o:int(o.origine.ancien_id),reverse=True)
+    total=len(objets);pages=max(1,(total+11)//12)
+    if page>pages:raise Http404
+    return reponse({"total":total,"page":page,"pages":pages,"resultats":[representer(o)for o in objets[(page-1)*12:page*12]]})
+
+@require_GET
+def detail(request,slug):
+    objet=catalogue().filter(chemin="/product/"+slug+"/").first()
+    if not objet:raise Http404
+    d=representer(objet)
+    termes=EnregistrementSource.objects.filter(source=objet.origine.source,type_objet="terme",ancien_id__in=[str(t)for t in objet.origine.donnees.get("termes",[])])
+    techniques=[t.donnees["name"]for t in termes if t.donnees.get("taxonomy")=="technique"]
+    dimensions=[]
+    for cle,libelle in [("_artwork_height","H"),("_artwork_width","L"),("_artwork_depth","P")]:
+        valeur=meta(objet,cle)
+        if valeur:dimensions.append(valeur+" cm ("+libelle+")")
+    d.update(description=texte_brut(objet.description),extrait=texte_brut(objet.extrait),
+        images=medias_objet(objet),technique=", ".join(techniques),dimensions=" × ".join(dimensions),
+        annee=meta(objet,"_artwork_year"),certificat=meta(objet,"_artwork_certificate")=="1",
+        statut="exposition" if objet.exposition_seule else "vendue" if objet.etat_stock=="outofstock" or objet.etat_oeuvre=="sold" else "reservee" if objet.etat_oeuvre=="reserved" else "disponible")
+    return reponse(d)
+
+@require_GET
+def image(request,ident):
+    media=MediaImporte.objects.select_related("origine").filter(pk=ident).first()
+    if not media or media.origine.ancien_id not in images_autorisees(media.origine.source):raise Http404
+    fichier,(_,_,mime),sha=fichier_image(media)
+    r=FileResponse(fichier.open("rb"),content_type=mime)
+    r["Cache-Control"]="private, max-age=3600"
+    r["ETag"]='"'+sha+'"'
+    r["X-Content-Type-Options"]="nosniff"
+    r["X-Robots-Tag"]="noindex"
+    return r

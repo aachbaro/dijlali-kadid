@@ -1,0 +1,12 @@
+name: djilali-v2
+services:
+  frontend:
+    build: ./frontend
+    environment:
+      DJILALI_API_URL: http://api:8000
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8797:3000"
+    networks: [prive, apercu]
+networks:
+  apercu: {}

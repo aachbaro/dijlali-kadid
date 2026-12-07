@@ -31,3 +31,7 @@ v2/.env
 v2/.env.*
 !v2/.env.example
 v2/**/__pycache__/
+v2/frontend/node_modules/
+v2/frontend/.next/
+v2/frontend/next-env.d.ts
+v2/frontend/tsconfig.tsbuildinfo

@@ -1,0 +1,40 @@
+"""Verification HTTP du catalogue et des images, sans ecriture ni achat."""
+import json
+import re
+from html.parser import HTMLParser
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+BASE = "http://127.0.0.1:8797"
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__();self.liens=set();self.images=set();self.cartes=0
+    def handle_starttag(self,balise,attributs):
+        a=dict(attributs)
+        if balise=="li" and "carte" in a.get("class","").split():self.cartes+=1
+        if balise=="a" and re.fullmatch(r"/product/[a-z0-9-]+/",a.get("href","")):self.liens.add(a["href"])
+        if balise=="img" and re.fullmatch(r"/medias/[0-9]+/",a.get("src","")):self.images.add(a["src"])
+
+def lire(chemin):
+    with urlopen(BASE+chemin,timeout=30)as r:
+        assert "noindex" in r.headers.get("X-Robots-Tag","")
+        return r.read()
+
+def main():
+    liens=set();images=set();comptages=[]
+    for chemin,nombre in [("/galerie/",12),("/galerie/page/2/",12),("/galerie/page/3/",1)]:
+        p=Page();p.feed(lire(chemin).decode());assert p.cartes==nombre
+        liens.update(p.liens);images.update(p.images);comptages.append(p.cartes)
+    assert len(liens)==25
+    for chemin in sorted(liens):
+        p=Page();p.feed(lire(chemin).decode());assert p.images, "Image absente : "+chemin
+        images.update(p.images)
+    for chemin in sorted(images):assert lire(chemin)
+    for chemin in ["/product/inexistante/","/galerie/page/4/","/medias/999999/"]:
+        try:lire(chemin)
+        except HTTPError as e:assert e.code==404
+        else:raise AssertionError("Une route inconnue doit repondre 404")
+    print(json.dumps({"pages":comptages,"fiches":len(liens),"images":len(images),"routes_inconnues":404}))
+
+if __name__=="__main__":main()
