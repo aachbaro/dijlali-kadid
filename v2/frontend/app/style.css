@@ -50,3 +50,13 @@ h1,h2,h3,p{margin-top:0}h1,h2,.pied-signature{font-family:Georgia,"Times New Rom
 @media(max-width:600px){.hero-nom-superpose{bottom:48px;font-size:16.5vw;left:3%;opacity:.55}.page-peintre{padding:42px 18px 65px}.peintre-nom{font-size:94px;margin:0 0 -90px 8px}.peintre-composition{display:block}.peintre-image{position:relative;top:0;padding:24px 25px 0 0;max-height:520px;overflow:hidden}.peintre-image img{width:100%;max-height:620px;object-fit:contain;object-position:top}.peintre-biographie{padding:0 4px;margin-top:-95px}.biographie-ouverture{margin-left:24px;margin-bottom:30px;padding:23px 24px 0;background:color-mix(in srgb,var(--papier) 90%,transparent)}.biographie-ouverture p{font-size:15px}.peintre-biographie p,.peintre-biographie li{line-height:1.9}}
 
 @keyframes apparition-nom{from{opacity:0;transform:translateY(12px)}to{opacity:.38;transform:translateY(0)}}
+
+.site{--marge-page:20px}
+.entete,.pied,.fiche,.page-peintre,.contact-peinture,.message{width:100%;max-width:none;margin-inline:0;padding-inline:var(--marge-page)}
+.collection{padding-inline:var(--marge-page)}
+.hero-immersif{min-height:0;padding-inline:var(--marge-page)}
+.hero-tableau,.hero-image{width:100%}
+.hero-image img{width:100%;height:auto;max-height:none}
+.contact-tableau{width:100%;max-width:none}
+.contact-tableau img{max-height:75svh}
+@media(max-width:760px){.site{--marge-page:12px}}
