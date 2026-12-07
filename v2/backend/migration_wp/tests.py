@@ -116,7 +116,8 @@ class CatalogueTests(TestCase):
         r=self.client.get("/api/catalogue/oeuvres/oeuvre-de-test/")
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.json()["description"],"Texte exact")
-        self.assertEqual(r.json()["prix"],"550.0000")
+        self.assertNotIn("prix",r.json())
+        self.assertEqual(str(ObjetCatalogue.objects.get().prix),"550.0000")
     def test_brouillon_et_ses_images_inaccessibles(self):
         from .models import MediaImporte
         media=MediaImporte.objects.get()
@@ -156,3 +157,60 @@ class CatalogueTests(TestCase):
         self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=0").status_code,400)
         self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=2").status_code,404)
         self.assertEqual(self.client.post("/api/catalogue/oeuvres/",{}).status_code,405)
+    def test_copie_rendez_vous_exclut_donnees_privees_et_preserve_original(self):
+        from django.core.management import call_command
+        from io import StringIO
+        self.objets[1]['data']['meta']['_artwork_note_privee']=['Ne pas copier']
+        self.ecrire();importer(self.racine)
+        destination=self.racine/'copie-rendez-vous'
+        call_command('exporter_apercu_local',str(destination),stdout=StringIO())
+        objets=[json.loads(l)for l in (destination/'records.jsonl').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual({o['type']for o in objets},{'product','attachment'})
+        oeuvre=next(o for o in objets if o['type']=='product')
+        self.assertIsNone(oeuvre['data']['catalogue']['prix'])
+        self.assertNotIn('_price',oeuvre['data']['meta'])
+        self.assertNotIn('_artwork_note_privee',oeuvre['data']['meta'])
+        self.assertEqual(str(ObjetCatalogue.objects.get().prix),'550.0000')
+        self.assertEqual(MessageArchive.objects.count(),1)
+        manifeste=json.loads((destination/'manifest.json').read_text())
+        self.assertEqual(manifeste['usage'],'apercu_public_local')
+        self.assertEqual(len(manifeste['files']),1)
+        self.assertNotIn('Message de test synthétique',(destination/'records.jsonl').read_text(encoding='utf-8'))
+
+class DesignTests(TestCase):
+    def setUp(self):
+        from .design import DEFAUT
+        self.valeurs=dict(DEFAUT)
+        self.reglage=self.settings(STUDIO_LOCAL=True,STUDIO_KEY="cle-synthetique-de-test")
+        self.reglage.enable();self.addCleanup(self.reglage.disable)
+        self.auth={"HTTP_AUTHORIZATION":"Bearer cle-synthetique-de-test"}
+    def envoyer(self,data):
+        return self.client.post("/api/prive/design/",json.dumps(data),content_type="application/json",**self.auth)
+    def test_atelier_ferme_sans_cle_et_desactive_par_defaut(self):
+        self.assertEqual(self.client.get("/api/prive/design/").status_code,403)
+        with self.settings(STUDIO_LOCAL=False):
+            self.assertEqual(self.client.get("/api/prive/design/",**self.auth).status_code,404)
+    def test_variante_reste_brouillon_avant_application_et_persiste(self):
+        self.valeurs["palette"]="nuit"
+        r=self.envoyer({"action":"enregistrer","nom":"Essai nuit","valeurs":self.valeurs})
+        self.assertEqual(r.status_code,201)
+        self.assertEqual(self.client.get("/api/design/").json()["valeurs"]["palette"],"papier")
+        applique=self.envoyer({"action":"appliquer","id":r.json()["id"],"version_attendue":0})
+        self.assertEqual(applique.status_code,200)
+        self.assertEqual(self.client.get("/api/design/").json()["valeurs"]["palette"],"nuit")
+        self.assertEqual(self.client.get("/api/prive/design/",**self.auth).json()["variantes"][0]["nom"],"Essai nuit")
+    def test_modification_concurrente_refusee(self):
+        r=self.envoyer({"action":"enregistrer","nom":"Essai","valeurs":self.valeurs}).json()
+        self.assertEqual(self.envoyer({"action":"appliquer","id":r["id"],"version_attendue":0}).status_code,200)
+        self.assertEqual(self.envoyer({"action":"appliquer","id":r["id"],"version_attendue":0}).status_code,409)
+    def test_reglages_injectes_ou_hors_limites_refuses(self):
+        for cle,valeur in [("palette","url(https://invalide.example)"),("titre_ligne1","<script>"),("espacement",-1),("espacement",True),("taille_titre",9999),("oeuvre_accueil",9999)]:
+            with self.subTest(cle=cle,valeur=valeur):
+                self.assertEqual(self.envoyer({"action":"enregistrer","nom":"Essai","valeurs":{**self.valeurs,cle:valeur}}).status_code,400)
+        self.assertEqual(self.envoyer({"action":"enregistrer","nom":"Essai","valeurs":{**self.valeurs,"prix":0}}).status_code,400)
+    def test_api_publique_ne_divulgue_pas_variantes_ou_secret(self):
+        self.envoyer({"action":"enregistrer","nom":"Brouillon privé","valeurs":self.valeurs})
+        r=self.client.get("/api/design/")
+        self.assertNotContains(r,"Brouillon privé")
+        self.assertNotContains(r,"cle-synthetique-de-test")
+        self.assertNotIn("variantes",r.json())

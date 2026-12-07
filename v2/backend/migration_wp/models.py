@@ -58,3 +58,11 @@ class MessageArchive(models.Model):
     corps = models.TextField()
     qualification = models.CharField(max_length=20, default="a_trier")
     actif = models.BooleanField(default=False)
+
+class RevisionVisuelle(models.Model):
+    nom = models.CharField(max_length=80)
+    valeurs = models.JSONField()
+    creee_le = models.DateTimeField(auto_now_add=True)
+
+class EtatVisuel(models.Model):
+    revision = models.ForeignKey(RevisionVisuelle, null=True, on_delete=models.PROTECT)

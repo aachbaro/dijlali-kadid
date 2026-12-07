@@ -3,7 +3,7 @@ from django.urls import path
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from migration_wp.models import ObjetCatalogue, PageImportee, MediaImporte, MessageArchive
-from migration_wp import catalogue
+from migration_wp import catalogue, design
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
@@ -21,4 +21,7 @@ urlpatterns = [
     path("api/catalogue/oeuvres/", catalogue.liste),
     path("api/catalogue/oeuvres/<slug:slug>/", catalogue.detail),
     path("api/catalogue/medias/<int:ident>/", catalogue.image),
+    path("api/catalogue/peintre/", catalogue.peintre),
+    path("api/design/", design.public),
+    path("api/prive/design/", design.atelier),
 ]

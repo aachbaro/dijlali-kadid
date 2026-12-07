@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from uuid import UUID, uuid5
 
 from django.db import transaction
+from django.conf import settings
 from django.forms.models import model_to_dict
 from .models import EnregistrementSource, LotImport, ObjetCatalogue, PageImportee, MediaImporte, MessageArchive
 
@@ -34,6 +35,8 @@ def charger(dossier):
     racine=Path(dossier).resolve(strict=True)
     brut=fichier_sur(racine,"manifest.json").read_bytes()
     manifeste=json.loads(brut)
+    if manifeste.get("usage")=="apercu_public_local" and settings.DATABASES["default"]["ENGINE"]!="django.db.backends.sqlite3":
+        raise ErreurImport("Le lot public de rendez-vous est reserve a la copie SQLite locale.")
     if manifeste.get("format") != 1:raise ErreurImport("Version de format non prise en charge.")
     source=UUID(manifeste["source_uuid"])
     fichier=fichier_sur(racine,manifeste["records"]["path"])

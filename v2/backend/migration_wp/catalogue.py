@@ -9,7 +9,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.views.decorators.http import require_GET
 from PIL import Image, UnidentifiedImageError
 from .importation import fichier_sur
-from .models import ObjetCatalogue, MediaImporte, EnregistrementSource
+from .models import ObjetCatalogue, MediaImporte, EnregistrementSource, PageImportee
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 FORMATS = {"JPEG":"image/jpeg","MPO":"image/jpeg","PNG":"image/png","WEBP":"image/webp","GIF":"image/gif","AVIF":"image/avif"}
@@ -89,8 +89,8 @@ def medias_objet(objet):
 def representer(objet):
     images=medias_objet(objet)
     return {
-        "id":objet.pk,"titre":objet.titre,"chemin":objet.chemin,"prix":str(objet.prix) if objet.prix is not None else None,
-        "devise":objet.devise,"image":images[0] if images else None,
+        "id":objet.pk,"reference":int(objet.origine.ancien_id),"titre":objet.titre,"chemin":objet.chemin,
+        "image":images[0] if images else None,
     }
 
 def reponse(donnees,statut=200):
@@ -138,3 +138,10 @@ def image(request,ident):
     r["X-Content-Type-Options"]="nosniff"
     r["X-Robots-Tag"]="noindex"
     return r
+
+@require_GET
+def peintre(request):
+    page=PageImportee.objects.filter(statut="publish",chemin="/a-propos/").first()
+    paragraphes=texte_brut(page.html_original).split("\n\n") if page else []
+    selection=[p for p in paragraphes if any(m in p.lower() for m in ("profondément attaché","ses techniques","rencontre avec venise","chaque gouache","sensation pure"))]
+    return reponse({"paragraphes":selection})

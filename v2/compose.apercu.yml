@@ -4,6 +4,8 @@ services:
     build: ./frontend
     environment:
       DJILALI_API_URL: http://api:8000
+      DJILALI_STUDIO_LOCAL: ${DJILALI_STUDIO_LOCAL:-0}
+      DJILALI_STUDIO_TOKEN: ${DJILALI_STUDIO_TOKEN:-}
     depends_on: [api]
     ports:
       - "127.0.0.1:8797:3000"

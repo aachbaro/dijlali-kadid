@@ -1,5 +1,6 @@
 """Verification HTTP du catalogue et des images, sans ecriture ni achat."""
 import json
+import argparse
 import re
 from html.parser import HTMLParser
 from urllib.error import HTTPError
@@ -22,14 +23,23 @@ def lire(chemin):
         return r.read()
 
 def main():
+    global BASE
+    options=argparse.ArgumentParser()
+    options.add_argument('--base',default=BASE)
+    BASE=options.parse_args().base.rstrip('/')
     liens=set();images=set();comptages=[]
-    for chemin,nombre in [("/galerie/",12),("/galerie/page/2/",12),("/galerie/page/3/",1)]:
-        p=Page();p.feed(lire(chemin).decode());assert p.cartes==nombre
+    for chemin,nombre in [("/",25),("/galerie/",25),("/galerie/page/2/",12),("/galerie/page/3/",1)]:
+        texte=lire(chemin).decode()
+        p=Page();p.feed(texte);assert p.cartes==nombre,(chemin,p.cartes)
+        assert '€' not in texte and '/prestations/' not in texte
         liens.update(p.liens);images.update(p.images);comptages.append(p.cartes)
     assert len(liens)==25
     for chemin in sorted(liens):
-        p=Page();p.feed(lire(chemin).decode());assert p.images, "Image absente : "+chemin
+        texte=lire(chemin).decode()
+        assert '€' not in texte and '/prestations/' not in texte
+        p=Page();p.feed(texte);assert p.images, "Image absente : "+chemin
         images.update(p.images)
+    for chemin in ['/a-propos/','/contact/','/atelier/']:assert lire(chemin)
     for chemin in sorted(images):assert lire(chemin)
     for chemin in ["/product/inexistante/","/galerie/page/4/","/medias/999999/"]:
         try:lire(chemin)

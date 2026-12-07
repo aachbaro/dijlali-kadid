@@ -1,2 +1,2 @@
-import Link from "next/link";
-export default function Introuvable(){return <section className="message"><h1>Cette œuvre n’est pas disponible</h1><p>Cette adresse ne correspond pas à une page de la galerie.</p><Link className="bouton" href="/galerie/">Revenir à la galerie</Link></section>;}
+import Link from"next/link";
+export default function Introuvable(){return <section className="message"><p className="surtitre">Un autre chemin</p><h1>Cette peinture<br/><em>reste à découvrir.</em></h1><p>Cette adresse ne correspond pas à une page de la galerie.</p><Link className="lien-fleche"href="/galerie/">Retrouver les peintures<span>↗</span></Link></section>;}

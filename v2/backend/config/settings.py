@@ -10,6 +10,8 @@ if not SECRET_KEY:
 DEBUG = False
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver", "api"]
 DJILALI_EXPORT_ROOT = os.environ.get("DJILALI_EXPORT_ROOT", "/import")
+STUDIO_LOCAL = os.environ.get("DJILALI_STUDIO_LOCAL", "0") == "1"
+STUDIO_KEY = os.environ.get("DJILALI_STUDIO_TOKEN", "")
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "rest_framework", "migration_wp",
@@ -48,7 +50,7 @@ if os.environ.get("POSTGRES_HOST"):
 else:
     # SQLite sert uniquement aux tests et aux essais locaux de l'importateur.
     ETAT.mkdir(parents=True, exist_ok=True)
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ETAT / "essai.sqlite3"}}
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("DJILALI_SQLITE_PATH", ETAT / "essai.sqlite3")}}
 LOGGING = {"version": 1, "disable_existing_loggers": False,
            "handlers": {"console": {"class": "logging.StreamHandler"}},
            "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}}}

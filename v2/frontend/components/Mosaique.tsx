@@ -1,7 +1,9 @@
 "use client";
 import {useLayoutEffect,useRef} from "react";
+import {useAtelier} from "./AtelierProvider";
 export default function Mosaique({children}:{children:React.ReactNode}){
   const ref=useRef<HTMLUListElement>(null);
+  const {valeurs}=useAtelier();
   useLayoutEffect(()=>{
     const grille=ref.current;if(!grille)return;
     const cartes=Array.from(grille.children) as HTMLElement[];
@@ -25,6 +27,6 @@ export default function Mosaique({children}:{children:React.ReactNode}){
     images.forEach(i=>{obs.observe(i);i.addEventListener("load",disposer);});
     document.fonts?.ready.then(disposer);disposer();
     return ()=>{obs.disconnect();cancelAnimationFrame(attente);images.forEach(i=>i.removeEventListener("load",disposer));};
-  },[]);
+  },[valeurs.espacement]);
   return <ul className="mosaique" ref={ref}>{children}</ul>;
 }

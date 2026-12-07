@@ -1,5 +1,5 @@
-import type {Metadata} from "next";
-import Galerie from "../../components/Galerie";
-export const metadata:Metadata={title:"Galerie d’œuvres originales"};
-export const dynamic="force-dynamic";
-export default function Page(){return <Galerie numero={1}/>;}
+import type{Metadata}from"next";
+import {collection}from"../../lib/catalogue";
+import Collection from"../../components/Collection";
+export const metadata:Metadata={title:"Les peintures"};
+export default async function Page(){return <div className="page-collection"><Collection oeuvres={await collection()}/></div>;}
