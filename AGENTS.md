@@ -25,7 +25,7 @@ Même traitement pour les clés Stripe et les mots de passe de base.
 
 | | |
 |---|---|
-| Serveur | Ubuntu, `192.168.1.14`, accès `ssh -i ~/.ssh/id_ed25519 pascuans@192.168.1.14` |
+| Serveur | Ubuntu, `192.168.1.44`, accès `ssh -i ~/.ssh/id_ed25519 pascuans@192.168.1.44` |
 | Dépôt sur le serveur | `/home/pascuans/roadToDev/pascuans/site-wordpress-woocommerce` |
 | Compose | `docker/docker-compose.prod.yml` + `docker/.env.prod` |
 | Conteneurs | `djilali-kadid-wordpress-1`, `-db-1`, `-nginx-1` (127.0.0.1:8082), `-cloudflared-1` |
@@ -43,7 +43,7 @@ Polylang (fr/en), Rank Math, Wordfence, WP Super Cache.
 
 ```bash
 # 1. envoyer sur le serveur
-scp -i ~/.ssh/id_ed25519 <fichier> pascuans@192.168.1.14:/tmp/
+scp -i ~/.ssh/id_ed25519 <fichier> pascuans@192.168.1.44:/tmp/
 
 # 2. contrôler la syntaxe AVANT d'écraser quoi que ce soit
 docker cp /tmp/<fichier> djilali-kadid-wordpress-1:/tmp/f.php
@@ -181,8 +181,8 @@ bougé entre l'affichage et l'enregistrement.
 ### Exécuter du PHP dans le contexte WordPress
 
 ```bash
-scp -i ~/.ssh/id_ed25519 test.php pascuans@192.168.1.14:/tmp/
-ssh -i ~/.ssh/id_ed25519 pascuans@192.168.1.14 \
+scp -i ~/.ssh/id_ed25519 test.php pascuans@192.168.1.44:/tmp/
+ssh -i ~/.ssh/id_ed25519 pascuans@192.168.1.44 \
   "docker cp /tmp/test.php djilali-kadid-wordpress-1:/tmp/ && \
    docker exec -u www-data djilali-kadid-wordpress-1 wp eval-file /tmp/test.php --allow-root"
 ```

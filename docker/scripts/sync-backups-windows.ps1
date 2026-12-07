@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $backupDir = Join-Path $env:LOCALAPPDATA 'DjilaliBackups'
 $sshKey = Join-Path $env:USERPROFILE '.ssh/id_ed25519'
-$remote = 'pascuans@192.168.1.14'
+$remote = 'pascuans@192.168.1.44'
 New-Item -ItemType Directory -Force $backupDir | Out-Null
 $latestPath = & ssh -o BatchMode=yes -o ConnectTimeout=15 -i $sshKey $remote 'ls -1 /home/pascuans/.local/share/djilali-backups/archives/site-*.aesgcm | sort | tail -n 1'
 if ($LASTEXITCODE -ne 0 -or !$latestPath) { throw 'Serveur indisponible ou sauvegarde introuvable.' }
