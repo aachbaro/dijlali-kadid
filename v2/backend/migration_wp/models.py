@@ -1,0 +1,60 @@
+from django.db import models
+
+class LotImport(models.Model):
+    identifiant = models.UUIDField(unique=True)
+    source = models.UUIDField()
+    empreinte_manifeste = models.CharField(max_length=64)
+    termine_le = models.DateTimeField(auto_now_add=True)
+    rapport = models.JSONField(default=dict)
+
+class EnregistrementSource(models.Model):
+    source = models.UUIDField()
+    type_objet = models.CharField(max_length=100)
+    ancien_id = models.CharField(max_length=100)
+    empreinte = models.CharField(max_length=64)
+    donnees = models.JSONField()
+    projection = models.CharField(max_length=64, blank=True)
+    lot = models.ForeignKey(LotImport, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "type_objet", "ancien_id"], name="source_type_ancien_id_unique")]
+
+class ObjetCatalogue(models.Model):
+    origine = models.OneToOneField(EnregistrementSource, on_delete=models.PROTECT)
+    nature = models.CharField(max_length=20, choices=[("oeuvre","Œuvre"),("prestation","Prestation")])
+    titre = models.TextField()
+    description = models.TextField(blank=True)
+    extrait = models.TextField(blank=True)
+    statut = models.CharField(max_length=30)
+    langue = models.CharField(max_length=15, blank=True)
+    chemin = models.TextField(blank=True)
+    prix = models.DecimalField(max_digits=16, decimal_places=4, null=True)
+    devise = models.CharField(max_length=8)
+    stock_gere = models.BooleanField(default=False)
+    quantite = models.DecimalField(max_digits=16, decimal_places=4, null=True)
+    etat_stock = models.CharField(max_length=30)
+    etat_oeuvre = models.CharField(max_length=30)
+    exposition_seule = models.BooleanField(default=False)
+    proprietes = models.JSONField(default=dict)
+
+class PageImportee(models.Model):
+    origine = models.OneToOneField(EnregistrementSource, on_delete=models.PROTECT)
+    titre = models.TextField()
+    html_original = models.TextField(blank=True)
+    statut = models.CharField(max_length=30)
+    langue = models.CharField(max_length=15, blank=True)
+    chemin = models.TextField(blank=True)
+
+class MediaImporte(models.Model):
+    origine = models.OneToOneField(EnregistrementSource, on_delete=models.PROTECT)
+    chemin = models.TextField(blank=True)
+    texte_alternatif = models.TextField(blank=True)
+    fichiers = models.JSONField(default=list)
+    public = models.BooleanField(default=False)
+
+class MessageArchive(models.Model):
+    origine = models.OneToOneField(EnregistrementSource, on_delete=models.PROTECT)
+    titre = models.TextField()
+    corps = models.TextField()
+    qualification = models.CharField(max_length=20, default="a_trier")
+    actif = models.BooleanField(default=False)

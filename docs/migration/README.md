@@ -3,6 +3,16 @@
 Branche : `codex/migration-react-django`. La branche `master` reste la V1 WordPress.
 Cette première étape est un audit et un plan, pas une V2 utilisable ni une bascule.
 
+## Avancement : première tranche exécutable
+
+Le [backend V2](../../v2/README.md) et l'importateur sont maintenant implémentés
+sur cette branche. Un export privé de la sauvegarde a été importé dans une base
+PostgreSQL indépendante : 3 923 enregistrements, 364 fichiers vérifiés, puis zéro
+création ou modification au réimport. Les 12 tests passent sur SQLite et PostgreSQL.
+Le catalogue, les pages, les médias et les messages ont des modèles dédiés ; les
+autres ensembles restent archivés, à normaliser dans les prochaines tranches.
+Le frontend React, l'espace artiste et le studio ne sont pas encore développés.
+
 ## Avis et décisions proposées
 
 La migration est justifiée par le besoin d'une administration métier et d'une
@@ -53,6 +63,6 @@ n'est publié dans cette documentation.
 3. [Export, import et restauration](donnees.md).
 4. [Roadmap et critères d'acceptation](roadmap.md).
 
-La prochaine tranche est l'export privé versionné et l'import Django réexécutable,
-avant de reconstruire les pages. Le Design Lab existant reste utilisable pendant
+La prochaine tranche est la galerie Next.js et sa fiche œuvre depuis l'API Django,
+avant de reconstruire l'édition. Le Design Lab existant reste utilisable pendant
 la migration ; le rendez-vous avec Djilali n'exige pas d'attendre la V2.

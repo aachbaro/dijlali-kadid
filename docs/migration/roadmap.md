@@ -3,6 +3,12 @@
 Chaque étape conserve la V1 en ligne. Les critères non exécutés restent à faire ;
 aucune fonctionnalité V2 n'est déclarée terminée par la seule présence de ce plan.
 
+Avancement du premier lot : backend Django/PostgreSQL isolé et import idempotent
+opérationnels, 12 tests sur SQLite et PostgreSQL. Restent notamment le frontend,
+la conversion des pages en blocs éditables, les modèles métier détaillés des
+commandes/réservations et l'activation des comptes. Voir `v2/README.md` pour les
+limites exactes ; les étapes 1 et 2 ci-dessous ne sont pas entièrement terminées.
+
 | Étape | Travail | Conditions de passage |
 |---|---|---|
 | 0 — Audit | Inventaire serveur, modèles, dépendances, comparaison React, test d'archive | **Fait** pour le cadrage : agrégats relevés, import SQL isolé et fichiers comparés ; limites documentées |

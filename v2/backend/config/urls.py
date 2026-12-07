@@ -1,0 +1,18 @@
+from django.http import JsonResponse
+from django.urls import path
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAdminUser
+from migration_wp.models import ObjetCatalogue, PageImportee, MediaImporte, MessageArchive
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def inventaire(request):
+    return JsonResponse({
+        "oeuvres": ObjetCatalogue.objects.filter(nature="oeuvre").count(),
+        "prestations": ObjetCatalogue.objects.filter(nature="prestation").count(),
+        "pages": PageImportee.objects.count(), "medias": MediaImporte.objects.count(),
+        "messages_archives": MessageArchive.objects.count(),
+        "messages_actifs": MessageArchive.objects.filter(actif=True).count(),
+    })
+
+urlpatterns = [path("api/prive/imports/inventaire/", inventaire)]

@@ -25,3 +25,9 @@ docker/.env.prod*
 *.avant-*
 design-lab/.cache/
 design-lab/__pycache__/
+v2/.venv/
+v2/.state/
+v2/.env
+v2/.env.*
+!v2/.env.example
+v2/**/__pycache__/
