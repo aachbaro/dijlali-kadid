@@ -19,7 +19,7 @@ WordPress. Les boutons de contact ouvrent un email à écrire et envoyer soi-mê
 
 ## Direction visuelle
 
-Accueil avec peinture originale en grand, collection des 25 peintures publiées,
+Accueil sans texte éditorial ajouté, avec peinture originale en grand, collection des 25 peintures publiées,
 mosaïque respectant les proportions, filtres verticaux/horizontaux, fiches avec
 agrandissement, page consacrée au peintre et contact autour d’une œuvre.
 Les prix sont absents de l’interface et de l’API publique. Les montants existants
@@ -33,15 +33,14 @@ sont respectées. Les polices sont locales. Aucun achat n’est activé.
 
 Cliquer sur **Atelier de présentation** en bas de l’écran, ou ouvrir `/atelier/`.
 
-1. Essayer une palette, les espacements, la taille du titre, les deux lignes du
-   titre, l’introduction, la peinture d’accueil ou l’absence d’animation.
+1. Essayer une palette, les espacements, la peinture d’accueil ou l’absence d’animation.
 2. Utiliser **Annuler**, **Rétablir** et **Comparer** pendant la discussion.
 3. Nommer et **Enregistrer** une proposition : elle reste une variante.
 4. **Appliquer à l’aperçu** conserve son apparence après rechargement. Une version
    concurrente est refusée plutôt qu’écrasée.
 5. **Exporter les réglages** garde un fichier JSON à transmettre au développeur.
 
-Le sélecteur d’élément permet de pointer le titre, la peinture ou la collection
+Le sélecteur d’élément permet de pointer la peinture ou la collection
 dans la page pour atteindre son réglage. Cet atelier couvre la présentation ;
 l’ajout d’œuvres et la modification de leurs notices restent à développer en V2.
 
@@ -49,6 +48,12 @@ Le studio est désactivé par défaut (`DJILALI_STUDIO_LOCAL=0`). Dans ces aper�
 locaux, son accès passe par Next, qui conserve la clé exclusivement côté serveur.
 Le relais refuse les hôtes externes et les écritures venant d’une autre origine.
 Il n’est pas destiné à une exposition publique sans authentification dédiée.
+
+Les textes publics viennent de l’ancien site : notices des œuvres et paragraphe
+consacré à la peinture sur « Le peintre », sans réécriture. Ne pas inventer de
+slogan, de poème ou de présentation. L’accueil privilégie uniquement les images.
+La mosaïque occupe la largeur disponible, sans numérotation ; les titres se
+révèlent au survol ou à la prise de focus au clavier.
 
 ## Copie de rendez-vous
 

@@ -7,7 +7,7 @@ export type FicheOeuvre=Oeuvre&{description:string;extrait:string;images:ImageOe
 export type PageGalerie={total:number;page:number;pages:number;resultats:Oeuvre[]};
 export type Design={titre_ligne1:string;titre_ligne2:string;introduction:string;palette:"papier"|"sable"|"nuit";mouvement:"doux"|"immobile";espacement:number;taille_titre:number;oeuvre_accueil:number};
 export type EtatDesign={revision:number;valeurs:Design};
-export const defaut:Design={titre_ligne1:"Peindre",titre_ligne2:"la lumière.",introduction:"Des reflets de Venise aux horizons de la Méditerranée. Entrez dans l’univers pictural de Djilali Kadid.",palette:"papier",mouvement:"doux",espacement:48,taille_titre:142,oeuvre_accueil:0};
+export const defaut:Design={titre_ligne1:"Djilali Kadid",titre_ligne2:"",introduction:"",palette:"papier",mouvement:"doux",espacement:16,taille_titre:142,oeuvre_accueil:0};
 export const origineApi=()=>process.env.DJILALI_API_URL||"http://127.0.0.1:8007";
 async function obtenir<T>(chemin:string):Promise<T>{
  const r=await fetch(origineApi()+chemin,{cache:"no-store",signal:AbortSignal.timeout(15000)});

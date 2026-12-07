@@ -1,5 +1,15 @@
 # Travailler sur galerie-djilali-kadid.com
 
+## Direction V2 — demande du 7 décembre 2026
+
+La V2 est centrée uniquement sur la peinture. Ne jamais générer de texte éditorial,
+de slogan ou de présentation pour le site : reprendre les textes de Djilali dans
+l'ancienne version, sans les réécrire. Garder l'accueil très peu bavard, avec les
+peintures grandes, en mosaïque serrée et large, sans numérotation. Les titres des
+œuvres apparaissent au survol ou au focus clavier. Les prix restent invisibles.
+Les libellés nécessaires à la navigation et à l'atelier ne sont pas de la rédaction
+éditoriale. La V2 reste un aperçu privé tant qu'une bascule n'a pas été décidée.
+
 Site WordPress + WooCommerce d'un peintre, Djilali Kadid. Il est **en production**,
 visité, et son client s'en sert tous les jours depuis une interface simplifiée faite
 sur mesure. Ce n'est pas un bac à sable : une erreur se voit en ligne dans la minute.

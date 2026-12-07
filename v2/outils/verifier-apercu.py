@@ -30,6 +30,9 @@ def main():
     liens=set();images=set();comptages=[]
     for chemin,nombre in [("/",25),("/galerie/",25),("/galerie/page/2/",12),("/galerie/page/3/",1)]:
         texte=lire(chemin).decode()
+        assert not any(c in texte for c in ('\u00c3','\u00c2','\ufffd','\u00e2\u20ac')), 'Encodage invalide : '+chemin
+        assert 'numero-oeuvre' not in texte
+        assert 'Un paysage devient' not in texte and 'Des reflets de Venise' not in texte
         p=Page();p.feed(texte);assert p.cartes==nombre,(chemin,p.cartes)
         assert '€' not in texte and '/prestations/' not in texte
         liens.update(p.liens);images.update(p.images);comptages.append(p.cartes)

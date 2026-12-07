@@ -18,10 +18,9 @@ export default async function Fiche({params}:Props){
     {(o.extrait||o.description)&&<div className="description">{[o.extrait,o.description].filter(Boolean).join("\n\n").split("\n\n").map((p,i)=><p key={i}>{p}</p>)}</div>}
     <dl>{o.dimensions&&<><dt>Dimensions</dt><dd>{o.dimensions}</dd></>}{o.annee&&<><dt>Année</dt><dd>{o.annee}</dd></>}{o.certificat&&<><dt>Authenticité</dt><dd>Certificat d’authenticité</dd></>}</dl>
     {o.statut!=="disponible"&&<p className="statut">{o.statut==="vendue"?"Œuvre vendue":o.statut==="reservee"?"Œuvre réservée":"Œuvre présentée en exposition"}</p>}
-    <p className="invitation-fiche">Cette peinture trouve un écho en vous ?<br/>Échangeons sur elle, simplement.</p>
     <Link className="lien-fleche"href={"/contact/?oeuvre="+encodeURIComponent(o.titre)}>Se renseigner sur cette peinture<span>↗</span></Link>
    </div>
   </div>
-  <Revelation classe="suite-fiche"><span>Il reste d’autres horizons à découvrir.</span><Link className="lien-fleche"href="/galerie/">Revenir aux peintures<span>↗</span></Link></Revelation>
+  <Revelation classe="suite-fiche"><Link className="lien-fleche"href="/galerie/">Revenir aux peintures<span>↗</span></Link></Revelation>
  </article>;
 }

@@ -51,17 +51,13 @@ export default function AtelierPanneau(){
    <div className="atelier-titre"><div><p className="surtitre">Votre rendez-vous</p><h2>L’atelier visuel</h2></div><button onClick={()=>setOuvert(false)}aria-label="Fermer les réglages">×</button></div>
    <p className="atelier-aide">Essayez une ambiance, comparez, revenez en arrière. Seul cet aperçu privé est modifié.</p>
    <div className="atelier-actions"><button onClick={()=>a.annuler()}disabled={!a.peutAnnuler}>↶ Annuler</button><button onClick={()=>a.retablir()}disabled={!a.peutRetablir}>↷ Rétablir</button><button onClick={a.comparer}aria-pressed={a.comparaison}>{a.comparaison?"Revenir à l’essai":"Comparer"}</button></div>
-   <button className="atelier-selection"onClick={()=>setViser(v=>!v)}aria-pressed={viser}>{viser?"Cliquez sur le titre, le tableau ou la collection…":"⌖ Choisir un élément dans la page"}</button>
+   <button className="atelier-selection"onClick={()=>setViser(v=>!v)}aria-pressed={viser}>{viser?"Cliquez sur le tableau ou la collection…":"⌖ Choisir un élément dans la page"}</button>
    <fieldset><legend>L’ambiance</legend>
     <div className="nuanciers">{[["papier","Papier"],["sable","Sable"],["nuit","Nuit"]].map(([v,t])=><button key={v}onClick={()=>a.editer("palette",v)}aria-pressed={a.brouillon.palette===v}><span data-couleur={v}/>{t}</button>)}</div>
-    <label htmlFor="reglage-espacement">Respiration des peintures · {a.brouillon.espacement}px</label><input id="reglage-espacement"type="range"min="20"max="90"value={a.brouillon.espacement}onChange={e=>a.editer("espacement",Number(e.target.value))}/>
-    <label htmlFor="reglage-taille_titre">Échelle du titre · {a.brouillon.taille_titre}px</label><input id="reglage-taille_titre"type="range"min="82"max="180"value={a.brouillon.taille_titre}onChange={e=>a.editer("taille_titre",Number(e.target.value))}/>
+    <label htmlFor="reglage-espacement">Respiration des peintures · {a.brouillon.espacement}px</label><input id="reglage-espacement"type="range"min="8"max="90"value={a.brouillon.espacement}onChange={e=>a.editer("espacement",Number(e.target.value))}/>
     <label htmlFor="reglage-mouvement">Mouvement</label><select id="reglage-mouvement"value={a.brouillon.mouvement}onChange={e=>a.editer("mouvement",e.target.value)}><option value="doux">Doux et vivant</option><option value="immobile">Sans animation</option></select>
    </fieldset>
    <fieldset><legend>L’accueil</legend>
-    <label htmlFor="reglage-titre_ligne1">Première ligne</label><input id="reglage-titre_ligne1"maxLength={50}value={a.brouillon.titre_ligne1}onChange={e=>a.editer("titre_ligne1",e.target.value)}/>
-    <label htmlFor="reglage-titre_ligne2">Seconde ligne</label><input id="reglage-titre_ligne2"maxLength={60}value={a.brouillon.titre_ligne2}onChange={e=>a.editer("titre_ligne2",e.target.value)}/>
-    <label htmlFor="reglage-introduction">Introduction</label><textarea id="reglage-introduction"maxLength={260}rows={3}value={a.brouillon.introduction}onChange={e=>a.editer("introduction",e.target.value)}/>
     <label htmlFor="reglage-oeuvre_accueil">Peinture mise en avant</label><select id="reglage-oeuvre_accueil"value={a.brouillon.oeuvre_accueil}onChange={e=>a.editer("oeuvre_accueil",Number(e.target.value))}><option value={0}>Sélection de la galerie</option>{a.oeuvres.map(o=><option key={o.id}value={o.reference}>{o.titre}</option>)}</select>
    </fieldset>
    <fieldset><legend>Garder une proposition</legend><label htmlFor="nom-variante">Nom de la variante</label><input id="nom-variante"value={nom}maxLength={80}placeholder="Ex. La lumière de Venise"onChange={e=>setNom(e.target.value)}/>
