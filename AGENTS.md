@@ -243,24 +243,33 @@ du mode édition ne doit apparaître que pour un utilisateur connecté.
 
 ---
 
-## 9. État au 14 octobre 2026
+## 9. État au 7 décembre 2026
 
-**Le dépôt n'est pas à jour.** Huit fichiers modifiés et plusieurs fichiers entiers
-non suivis correspondent à des fonctionnalités déjà en production :
-`setup/kadence-child/client-*.php`, `docker/plugins/djilali-suggestions/inc/`.
-Les fichiers `.avant-*` sont des sauvegardes locales, à ne pas commiter — ils
-mériteraient une entrée dans `.gitignore`.
+Le dépôt local, GitHub et le dépôt serveur sont synchronisés sur `master`.
+Le thème enfant et les deux extensions personnalisées sont identiques aux sources
+locales contrôlées dans le conteneur de production. Le Design Lab reste local ;
+son aperçu a été actualisé depuis les pages publiques le 7 décembre.
 
-> **Avant toute intervention : commiter l'existant**, sinon on ne sait plus ce qui est
-> déployé et ce qui ne l'est pas.
+Les versions installées sont recensées dans `setup/versions-production.json`.
+WordPress est en 7.1.5 ; les onze mises à jour d'extensions et la mise à jour de
+Kadence ont été testées en copie isolée puis appliquées en production. Les
+empreintes des commandes, prix et stocks sont identiques avant/après.
 
-Chantiers connus, non traités :
+Les anciennes modifications non enregistrées du dépôt serveur ont été conservées
+hors du web dans le dossier privé `djilali-synchro-20261207`, ainsi que dans un
+stash local au serveur. Ne pas appliquer ce stash en bloc : le code correspondant
+est déjà déployé et intégré dans GitHub.
 
-- Stripe est encore en **mode test** sur toutes les méthodes de paiement.
-- `woo-stripe-payment` est en 3.3.108, une 4.x existe. À tester en local d'abord.
-- Trois images référencées renvoient 404 ; le fond du bandeau d'accueil est introuvable.
-- Quatorze mentions entre crochets et deux marques `(DEV)` sont publiques dans les
-  pages légales.
-- Quatre pages anglaises sont vides ou presque.
-- Dix-huit pages sont en brouillon.
-- La clé SSH `id_ed25519` n'est pas chiffrée et date d'avant l'incident de juillet.
+Points encore à finaliser :
+
+- Stripe reste en **mode test**. La passerelle est à jour ; cela ne signifie pas
+  que les paiements commerciaux sont ouverts ou validés de bout en bout.
+- Les coordonnées légales de l'hébergement et les conditions commerciales
+  restent à compléter ; ne pas inventer de SIRET ou publier une adresse privée.
+- Des images historiques sont manquantes ; une ressource manque encore lors de
+  la capture locale. Ne pas supprimer de média sans vérifier son usage.
+- Les pages en brouillon ne sont pas publiées automatiquement.
+- La clé SSH historique reste à renouveler avec une voie de récupération.
+
+Le compte rendu du 14 octobre dans `SECURITY-FINALISATION.md` reste un historique,
+à lire avec cet état récent pour les versions et l'adresse du serveur.

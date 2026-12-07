@@ -4,6 +4,26 @@ Ce dépôt sert à construire un site WordPress complet pour une artiste peintre
 
 Le projet ne doit pas être pensé comme une simple vitrine WordPress. L’objectif final est un écosystème artistique et culturel propriétaire : galerie, boutique, réservations, prestations, blog, SEO, facturation et évolutions futures possibles.
 
+## Version actuelle — 7 décembre 2026
+
+Le site est en production sur **https://galerie-djilali-kadid.com/**. La branche
+`master` contient le code personnalisé actuellement déployé : thème enfant,
+extensions propres au site, outils de configuration et Design Lab.
+
+- Les versions WordPress, extensions et thèmes installés sont recensées dans
+  [`setup/versions-production.json`](setup/versions-production.json).
+- Pour essayer des changements visuels sur ce PC, lancer `lancer-design-lab.bat`
+  puis ouvrir **http://127.0.0.1:8767/**. Voir le [guide](design-lab/README.md).
+- Le serveur est accessible sur `192.168.1.44`. Lire [AGENTS.md](AGENTS.md) avant
+  toute intervention : les fichiers actifs vivent dans le volume Docker.
+- Les pages, œuvres, réglages et médias sont stockés dans WordPress et ses
+  sauvegardes privées. Ils ne sont pas publiés dans GitHub. Les extensions tierces
+  et le thème parent sont installés séparément ; leurs versions figurent dans
+  l’inventaire ci-dessus.
+
+Le Design Lab utilise un aperçu des pages publiques ; il n’écrit pas en production.
+Le paiement reste à finaliser avant ouverture commerciale.
+
 ## Vision Produit
 
 Le site doit permettre de centraliser :
@@ -19,9 +39,10 @@ Le site doit permettre de centraliser :
 
 À long terme, le site pourrait évoluer vers une galerie virtuelle, une académie artistique, une boutique culturelle, une plateforme de réservation, un magazine d’art ou même une marketplace d’artistes.
 
-## État Actuel
+## Historique du prototype local
 
-Le projet est actuellement au stade **prototype local fonctionnel**.
+Cette section décrit le prototype initial et ses anciennes données de démonstration.
+Elle ne décrit pas l’état de production actuel, indiqué en tête de ce document.
 
 Ce qui existe déjà :
 

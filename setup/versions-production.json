@@ -1,0 +1,88 @@
+{
+    "date_verification": "2026-12-07",
+    "wordpress": "7.1.5",
+    "extensions": {
+        "akismet/akismet.php": {
+            "version": "5.7.2",
+            "active": false
+        },
+        "ameliabooking/ameliabooking.php": {
+            "version": "2.4.16",
+            "active": true
+        },
+        "cookie-notice/cookie-notice.php": {
+            "version": "3.1.22",
+            "active": true
+        },
+        "djilali-stripe-checkout/djilali-stripe-checkout.php": {
+            "version": "1.0.0",
+            "active": true
+        },
+        "djilali-suggestions/djilali-suggestions.php": {
+            "version": "1.6.0",
+            "active": true
+        },
+        "kadence-blocks/kadence-blocks.php": {
+            "version": "3.9.2.1",
+            "active": true
+        },
+        "polylang/polylang.php": {
+            "version": "3.9.2",
+            "active": true
+        },
+        "seo-by-rank-math/rank-math.php": {
+            "version": "1.0.283",
+            "active": true
+        },
+        "woo-stripe-payment/stripe-payments.php": {
+            "version": "4.0.21",
+            "active": true
+        },
+        "woocommerce-pdf-invoices-packing-slips/woocommerce-pdf-invoices-packingslips.php": {
+            "version": "6.0.1",
+            "active": true
+        },
+        "woocommerce/woocommerce.php": {
+            "version": "11.3.1",
+            "active": true
+        },
+        "wordfence/wordfence.php": {
+            "version": "9.2.0",
+            "active": true
+        },
+        "wp-mail-smtp/wp_mail_smtp.php": {
+            "version": "4.10.5",
+            "active": false
+        },
+        "wp-super-cache/wp-cache.php": {
+            "version": "3.1.5",
+            "active": true
+        }
+    },
+    "themes": {
+        "kadence": {
+            "version": "1.6.0.2",
+            "actif": false
+        },
+        "kadence-child": {
+            "version": "1.0.24",
+            "actif": true
+        },
+        "twentytwentyfive": {
+            "version": "1.5",
+            "actif": false
+        },
+        "twentytwentyfour": {
+            "version": "1.6",
+            "actif": false
+        },
+        "twentytwentythree": {
+            "version": "1.7",
+            "actif": false
+        },
+        "twentytwentytwo": {
+            "version": "2.2",
+            "actif": false
+        }
+    }
+}
