@@ -10,7 +10,7 @@ export default async function MiseEnPage({children}:{children:React.ReactNode}){
  const [etat,oeuvres]=await Promise.all([design(),collection()]);const studio=process.env.DJILALI_STUDIO_LOCAL==="1";
  return <html lang="fr"><body><AtelierProvider initial={etat}oeuvres={oeuvres}studio={studio}>
   <a className="evitement"href="#contenu">Aller au contenu</a>
-  <header className="entete"><Link className="marque"href="/"aria-label="Djilali Kadid, accueil"><span>Djilali Kadid</span><small>Peintures originales</small></Link>
+  <header className="entete"><Link className="marque"href="/"aria-label="Djilali Kadid, accueil"><span>Djilali Kadid</span><small>Galerie L'Ecrin</small></Link>
    <nav aria-label="Navigation principale"><Link href="/galerie/">Les peintures</Link><Link href="/a-propos/">Le peintre</Link><Link className="nav-contact"href="/contact/">Contact <span aria-hidden="true">↗</span></Link></nav>
   </header>
   <main id="contenu">{children}</main>
