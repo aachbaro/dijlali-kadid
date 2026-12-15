@@ -66,3 +66,16 @@ class RevisionVisuelle(models.Model):
 
 class EtatVisuel(models.Model):
     revision = models.ForeignKey(RevisionVisuelle, null=True, on_delete=models.PROTECT)
+
+class ContactRecu(models.Model):
+    identifiant = models.UUIDField(unique=True)
+    nom = models.CharField(max_length=100)
+    email = models.EmailField(max_length=254)
+    sujet = models.CharField(max_length=200)
+    message = models.TextField()
+    cree_le = models.DateTimeField(auto_now_add=True)
+    statut = models.CharField(max_length=20, default="en_cours")
+
+class QuotaContact(models.Model):
+    cle = models.CharField(max_length=100, unique=True)
+    compte = models.PositiveIntegerField(default=0)

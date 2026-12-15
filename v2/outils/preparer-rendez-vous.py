@@ -23,6 +23,7 @@ lot=lot/'lot'
 config_file=RACINE/'configuration.json'
 config=json.loads(config_file.read_text(encoding='utf-8')) if config_file.exists() else {'DJANGO_SECRET_KEY':secrets.token_urlsafe(64),'DJILALI_STUDIO_TOKEN':secrets.token_urlsafe(48)}
 config.update(DJILALI_SQLITE_PATH=str(RACINE/'atelier.sqlite3'),DJILALI_EXPORT_ROOT=str(lot),DJILALI_STUDIO_LOCAL='1',DJANGO_SETTINGS_MODULE='config.settings')
+config.setdefault('DJILALI_CONTACT_TOKEN',secrets.token_urlsafe(48))
 config_file.write_text(json.dumps(config),encoding='utf-8')
 for k in list(os.environ):
     if k.startswith('POSTGRES_'):os.environ.pop(k)

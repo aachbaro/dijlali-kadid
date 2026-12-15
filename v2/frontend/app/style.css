@@ -60,3 +60,10 @@ h1,h2,h3,p{margin-top:0}h1,h2,.pied-signature{font-family:Georgia,"Times New Rom
 .contact-tableau{width:100%;max-width:none}
 .contact-tableau img{max-height:75svh}
 @media(max-width:760px){.site{--marge-page:12px}}
+
+.peintre-nom{margin-bottom:-70px}.peintre-nom em{color:var(--encre);text-shadow:none}
+.peintre-biographie{padding-top:120px;max-width:780px}
+.biographie-ouverture{margin-left:0;padding:0;background:transparent;backdrop-filter:none;border:0;box-shadow:none}
+.formulaire-contact{max-width:700px;margin:35px 0 0}.formulaire-contact label{display:block;font-size:12px;color:var(--encre);margin-bottom:22px}.contact-champs{display:grid;grid-template-columns:1fr 1fr;gap:25px}.formulaire-contact input:not([type=checkbox]),.formulaire-contact textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--ligne);border-radius:0;background:transparent;color:var(--encre);padding:10px 0;font-size:15px;outline-offset:3px}.formulaire-contact textarea{resize:vertical;min-height:180px}.formulaire-contact .contact-accord{display:flex;align-items:flex-start;gap:10px;font-size:11px;color:var(--secondaire)}.contact-accord input{margin-top:5px;accent-color:var(--encre)}.contact-envoyer,.contact-confirmation button{display:inline-flex;align-items:center;justify-content:space-between;gap:40px;padding:14px 20px;border:1px solid var(--encre);background:var(--encre);color:var(--papier);font-size:12px}.contact-envoyer:disabled{opacity:.55;cursor:wait}.contact-envoyer span{font-size:20px}.formulaire-contact .contact-piege{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}.contact-erreur{color:#a2392c;font-size:12px}.contact-confirmation{padding:30px 0;font-size:14px}.contact-peinture{align-items:start}.contact-tableau{position:sticky;top:30px}
+@media(max-width:900px){.peintre-biographie{padding-top:100px}}
+@media(max-width:600px){.peintre-nom{margin-bottom:-60px}.peintre-biographie{padding-top:0;margin-top:-55px}.biographie-ouverture{margin-left:0;padding:0}.contact-champs{grid-template-columns:1fr;gap:0}.contact-tableau{position:static}.contact-peinture{gap:45px}}

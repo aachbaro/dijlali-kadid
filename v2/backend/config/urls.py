@@ -4,6 +4,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from migration_wp.models import ObjetCatalogue, PageImportee, MediaImporte, MessageArchive
 from migration_wp import catalogue, design
+from migration_wp.contact import contact
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
@@ -17,6 +18,7 @@ def inventaire(request):
     })
 
 urlpatterns = [
+    path("api/contact/", contact),
     path("api/prive/imports/inventaire/", inventaire),
     path("api/catalogue/oeuvres/", catalogue.liste),
     path("api/catalogue/oeuvres/<slug:slug>/", catalogue.detail),

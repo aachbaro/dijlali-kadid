@@ -177,6 +177,53 @@ class CatalogueTests(TestCase):
         self.assertEqual(len(manifeste['files']),1)
         self.assertNotIn('Message de test synthétique',(destination/'records.jsonl').read_text(encoding='utf-8'))
 
+class ContactTests(TestCase):
+    def setUp(self):
+        self.reglage=self.settings(CONTACT_TEST=True,CONTACT_RELAY_KEY="cle-contact-synthetique",EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+        self.reglage.enable();self.addCleanup(self.reglage.disable)
+        self.auth={"HTTP_X_CONTACT_KEY":"cle-contact-synthetique"}
+    def jeton(self):return self.client.get('/api/contact/',**self.auth).json()['jeton']
+    def envoyer(self,**changements):
+        d={"nom":"Visiteur de test","email":"visiteur@example.test","sujet":"Une peinture","message":"Question synthétique sur une peinture.","societe":"","accord":True,"jeton":self.jeton(),**changements}
+        return self.client.post('/api/contact/',json.dumps(d),content_type='application/json',**self.auth)
+    def test_envoi_et_reponse_sans_usurper_expediteur(self):
+        from django.core import mail
+        from .models import ContactRecu
+        self.assertEqual(self.envoyer().status_code,200)
+        self.assertEqual(len(mail.outbox),1)
+        self.assertEqual(mail.outbox[0].to,['djilali.kadid.galerie@gmail.com'])
+        self.assertEqual(mail.outbox[0].reply_to,['visiteur@example.test'])
+        self.assertNotEqual(mail.outbox[0].from_email,'visiteur@example.test')
+        self.assertEqual(ContactRecu.objects.get().statut,'envoye')
+    def test_rejeu_ne_renvoie_pas_le_message(self):
+        from django.core import mail
+        j=self.jeton()
+        self.assertEqual(self.envoyer(jeton=j).status_code,200)
+        self.assertEqual(self.envoyer(jeton=j).status_code,200)
+        self.assertEqual(len(mail.outbox),1)
+    def test_champs_injectes_piege_et_absence_accord_refuses(self):
+        from .models import ContactRecu
+        for changement in [{'email':'invalide'},{'nom':'Test\r\nBcc: autre@example.test'},{'sujet':'Sujet\nInjecte'},{'message':'court'},{'societe':'robot'},{'accord':False},{'jeton':'invalide'}]:
+            self.assertEqual(self.envoyer(**changement).status_code,400)
+        self.assertEqual(ContactRecu.objects.count(),0)
+    def test_acces_direct_sans_relais_refuse(self):
+        self.assertEqual(self.client.get('/api/contact/').status_code,403)
+    def test_quota_email_persistant(self):
+        for _ in range(3):self.assertEqual(self.envoyer().status_code,200)
+        self.assertEqual(self.envoyer().status_code,429)
+    def test_echec_smtp_ne_confirme_pas_envoi_et_ne_divulgue_rien(self):
+        from unittest.mock import patch
+        from .models import ContactRecu
+        with patch('migration_wp.contact.EmailMessage.send',side_effect=RuntimeError('detail-secret-smtp')):
+            r=self.envoyer()
+        self.assertEqual(r.status_code,503)
+        self.assertNotContains(r,'detail-secret-smtp',status_code=503)
+        self.assertEqual(ContactRecu.objects.get().statut,'echec')
+    def test_mode_local_sans_transport_ne_simule_pas_un_envoi(self):
+        from .models import ContactRecu
+        with self.settings(CONTACT_TEST=False):self.assertEqual(self.envoyer().status_code,503)
+        self.assertEqual(ContactRecu.objects.count(),0)
+
 class DesignTests(TestCase):
     def setUp(self):
         from .design import DEFAUT

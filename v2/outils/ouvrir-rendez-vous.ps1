@@ -24,6 +24,8 @@ $config.PSObject.Properties | ForEach-Object { Set-Item -Path ("Env:" + $_.Name)
 $env:POSTGRES_HOST = ''
 $api = Start-Process -FilePath $python -ArgumentList @('manage.py','runserver','127.0.0.1:8008','--noreload') -WorkingDirectory (Join-Path $racineProjet 'v2/backend') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $dossier 'api.log') -RedirectStandardError (Join-Path $dossier 'api-erreurs.log')
 $env:DJANGO_SECRET_KEY = ''
+$env:EMAIL_HOST_PASSWORD = ''
+$env:EMAIL_HOST_USER = ''
 $env:DJILALI_API_URL = 'http://127.0.0.1:8008'
 $env:HOSTNAME = '127.0.0.1'
 $env:PORT = '8798'

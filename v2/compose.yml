@@ -23,11 +23,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [prive]
+    networks: [prive, sortie]
     volumes:
       - ${DJILALI_EXPORT_DIR:?}:/import:ro
 networks:
   prive:
     internal: true
+  sortie: {}
 volumes:
   postgres_v2:

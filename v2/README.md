@@ -15,7 +15,8 @@ ses ventes continuent indépendamment.
 
 Les deux ateliers ont leurs propres variantes : une modification sur le PC ne
 modifie pas automatiquement la copie du serveur. Aucun des deux ne publie sur
-WordPress. Les boutons de contact ouvrent un email à écrire et envoyer soi-même.
+WordPress. Le formulaire de contact envoie un message à Djilali depuis le site,
+avec la peinture sélectionnée dans le sujet. Le lien email reste disponible.
 
 ## Direction visuelle
 
@@ -79,9 +80,30 @@ SQLite : l’import refuse de l’appliquer à PostgreSQL.
 
 ## Vérification
 
-26 tests backend : import sans destruction, idempotence, conflits, chemins et
+33 tests backend : import sans destruction, idempotence, conflits, chemins et
 empreintes, permissions, isolation des médias privés, absence de prix publics,
-export de rendez-vous sans données privées, variantes et concurrence.
+export de rendez-vous sans données privées, variantes et concurrence, validation
+du contact, quotas, absence de double envoi et gestion des erreurs SMTP.
+
+## Contact et administration
+
+Le formulaire passe par un relais Next de même origine et une clé exclusivement
+côté serveur (`DJILALI_CONTACT_TOKEN`). Un jeton signé, un cookie HttpOnly, un
+champ piège, des limites de taille et des quotas persistants protègent l’envoi.
+Les coordonnées et le message sont conservés dans `ContactRecu`, avec leur statut.
+Les anciens messages importés restent archivés et ne sont jamais réexpédiés.
+
+Configurer le transport SMTP dans le dossier privé via les variables `EMAIL_*`
+et `DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. Les secrets
+SMTP n’entrent pas dans Git ni dans le navigateur. Le conteneur API possède une
+sortie réseau pour SMTP, sans port publié ; PostgreSQL reste sur le réseau privé.
+Le mode de test en mémoire ne confirme jamais un envoi réel au visiteur.
+La configuration locale actuelle utilise le même service que WordPress. Consulter
+le site hors connexion reste possible, mais l’envoi nécessite Internet.
+
+La V2 ne possède pas encore l’administration complète des œuvres et des messages.
+`/atelier/` est uniquement l’atelier de présentation. La gestion des œuvres reste
+dans WordPress jusqu’à la réalisation de son remplacement.
 
 ```powershell
 python v2/backend/manage.py test migration_wp
@@ -116,5 +138,6 @@ dans Git, un dossier web ou un espace cloud partagé.
 Avant une bascule publique : finir l’administration des œuvres, l’authentification
 et la 2FA, les sauvegardes V2, les pages légales, la synchronisation finale et le
 parcours commercial choisi avec Djilali. Configurer HTTPS, cookies sécurisés et
-un rôle PostgreSQL applicatif dédié. Les paiements et l’envoi de formulaires ne
-sont pas implémentés dans cet aperçu.
+un rôle PostgreSQL applicatif dédié. Les paiements ne sont pas implémentés dans
+cet aperçu. L’envoi des formulaires est opérationnel avec le SMTP configuré ;
+vérifier la réception finale avec Djilali avant la bascule publique.
