@@ -283,3 +283,28 @@ Points encore à finaliser :
 
 Le compte rendu du 14 octobre dans `SECURITY-FINALISATION.md` reste un historique,
 à lire avec cet état récent pour les versions et l'adresse du serveur.
+
+## Mise en ligne V2 — 15 décembre 2026
+
+La bascule publique a été explicitement demandée et effectuée. Next.js sert
+l'accueil, la galerie, les fiches, la biographie, le contact et `/admin/`.
+L'administration est une interface dédiée : peintures, photos du site et messages,
+avec stockage Django. Le mot de passe historique est vérifié lors de la première
+connexion puis haché dans Django ; les comptes avec double authentification
+conservent provisoirement la vérification WordPress. Aucun mot de passe n'est publié.
+WordPress conserve provisoirement les documents légaux, anciennes commandes,
+archives et ce relais de connexion ; l'objectif explicite est son retrait complet.
+
+Le Nginx historique est relié au réseau `djilali-v2_apercu` et relaie le nouveau
+site. Après une recréation de ce conteneur, rétablir cette liaison réseau avant
+la vérification publique. Ne pas modifier le compose de production implicitement.
+Sauvegarde de la configuration précédente :
+`docker/nginx/default.conf.avant-v2-20261215T143734Z` sur le serveur.
+La copie dans le fichier monté doit préserver son inode (écriture en place).
+
+Les 39 tests Django passent aussi sur PostgreSQL. Les 25 fiches et les routes
+publiques ont été vérifiées. Le SMTP est joignable ; aucun nouveau message réel
+n'a été envoyé pendant cette publication. La connexion avec le vrai compte reste
+à essayer par le propriétaire, dont le mot de passe n'a pas été demandé.
+La sauvegarde chiffrée inclut PostgreSQL, médias, import, sources et configuration
+privée V2 ; son déchiffrement a été vérifié et sa copie Windows synchronisée.

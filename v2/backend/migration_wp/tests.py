@@ -230,7 +230,7 @@ class AdministrationTests(TestCase):
         r=self.post('oeuvre',{'titre':'Peinture synthétique','statut':'publish','photo_id':photo})
         self.assertEqual(r.status_code,200);ident=r.json()['id']
         self.assertEqual(self.client.get('/api/catalogue/oeuvres/').json()['total'],2)
-        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);r.close()
+        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);[fermer()for fermer in r._resource_closers]
         self.assertEqual(self.post('oeuvre',{'id':ident,'revision':0,'titre':'Peinture synthétique','statut':'draft'}).status_code,409)
         self.assertEqual(self.post('oeuvre',{'id':ident,'revision':1,'titre':'Peinture synthétique','statut':'draft'}).status_code,200)
         self.assertEqual(self.client.get(f'/api/catalogue/medias/{photo}/').status_code,404)
@@ -246,7 +246,7 @@ class AdministrationTests(TestCase):
         r=self.client.post('/api/admin/upload/',{'photo':SimpleUploadedFile('photo.jpg',b.getvalue())},**self.auth);photo=r.json()['id']
         self.assertEqual(self.post('photos',{'accueil':photo,'peintre':None,'contact':None}).status_code,200)
         self.assertEqual(self.client.get('/api/catalogue/photos/').json()['accueil']['id'],photo)
-        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);r.close()
+        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);[fermer()for fermer in r._resource_closers]
 
 class ContactTests(TestCase):
     def setUp(self):
@@ -332,3 +332,4 @@ class DesignTests(TestCase):
         self.assertNotContains(r,"Brouillon privé")
         self.assertNotContains(r,"cle-synthetique-de-test")
         self.assertNotIn("variantes",r.json())
+
