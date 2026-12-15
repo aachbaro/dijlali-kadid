@@ -1,3 +1,4 @@
+import ImagePeinture from"../../components/ImagePeinture";
 import type{Metadata}from"next";
 import {collection,presentation}from"../../lib/catalogue";
 import FormulaireContact from"../../components/FormulaireContact";
@@ -13,6 +14,6 @@ export default async function Contact({searchParams}:{searchParams:Promise<{oeuv
    {selection&&<p className="contact-intro">{selection}</p>}
    <FormulaireContact sujet={selection?"À propos de « "+selection+" »":""}/><p className="adresse-contact"><a href={mail}>djilali.kadid.galerie@gmail.com</a></p>
   </div>
-  {image&&<figure className="contact-tableau"><img src={image.url}alt={image.alt}width={image.largeur}height={image.hauteur}/><figcaption>{!selection&&photos.contact?image.alt:o?.titre}</figcaption></figure>}
+  {image&&<figure className="contact-tableau"><ImagePeinture image={image}sizes="(max-width: 760px) 100vw, 50vw"prioritaire/><figcaption>{!selection&&photos.contact?image.alt:o?.titre}</figcaption></figure>}
  </section>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import ImagePeinture from"./ImagePeinture";
 import Link from"next/link";
 import {useAtelier}from"./AtelierProvider";
 import type{ImageOeuvre}from"../lib/catalogue";
@@ -9,7 +10,7 @@ export default function Hero({photo}:{photo?:ImageOeuvre|null}){
  return <section className="hero-immersif" aria-labelledby="titre-accueil">
   <h1 id="titre-accueil"className="lecteur-seul">Djilali Kadid — Peintures</h1>
   {hero&&image&&<div className="hero-tableau">
-   <Link href={photo&&!valeurs.oeuvre_accueil?"/galerie/":hero.chemin}className="hero-image" data-reglage="oeuvre_accueil" aria-label={photo&&!valeurs.oeuvre_accueil?"Les peintures":"Découvrir "+hero.titre}><img src={image.url}alt={image.alt}width={image.largeur}height={image.hauteur}fetchPriority="high"/><span className="cartel"><span>{photo&&!valeurs.oeuvre_accueil?"Les peintures":hero.titre}</span><span aria-hidden="true">↗</span></span></Link>
+   <Link href={photo&&!valeurs.oeuvre_accueil?"/galerie/":hero.chemin}className="hero-image" data-reglage="oeuvre_accueil" aria-label={photo&&!valeurs.oeuvre_accueil?"Les peintures":"Découvrir "+hero.titre}><ImagePeinture image={image}prioritaire/><span className="cartel"><span>{photo&&!valeurs.oeuvre_accueil?"Les peintures":hero.titre}</span><span aria-hidden="true">↗</span></span></Link>
   </div>}
   <span className="hero-nom-superpose"aria-hidden="true">Djilali Kadid</span>
   <a className="defiler-peintures"href="#oeuvres"aria-label="Voir les peintures"><span aria-hidden="true">↓</span></a>

@@ -2,6 +2,7 @@
 import {useMemo,useState,type CSSProperties}from"react";
 import Link from"next/link";
 import type{Oeuvre}from"../lib/catalogue";
+import ImagePeinture from"./ImagePeinture";
 import Mosaique from"./Mosaique";
 import Revelation from"./Revelation";
 export default function Collection({oeuvres,accueil=false}:{oeuvres:Oeuvre[];accueil?:boolean}){
@@ -13,7 +14,7 @@ export default function Collection({oeuvres,accueil=false}:{oeuvres:Oeuvre[];acc
   <div className="collection-outils"><div className="filtres"role="group"aria-label="Format des peintures">{[["tous","Toutes les œuvres"],["verticaux","Formats verticaux"],["horizontaux","Formats horizontaux"]].map(([v,t])=><button key={v}aria-pressed={format===v}onClick={()=>setFormat(v)}>{t}</button>)}</div><span className="compte-oeuvres"aria-live="polite">{String(selection.length).padStart(2,"0")} peintures</span></div>
   <div data-reglage="espacement"><Mosaique key={format}>{selection.map((o,i)=><li className="carte"key={o.id}style={{"--delai":Math.min(i,5)*90+"ms"}as CSSProperties}>
    <Revelation><Link href={o.chemin}className="carte-lien"aria-label={"Découvrir "+o.titre}>
-    <div className="peinture">{o.image?<img src={o.image.url}alt={o.image.alt}width={o.image.largeur}height={o.image.hauteur}loading={i<3?"eager":"lazy"}/>:<div className="image-absente">Image indisponible</div>}</div>
+    <div className="peinture">{o.image?<ImagePeinture image={o.image}sizes="(max-width: 760px) 100vw, 50vw"prioritaire={!accueil&&i<2}/>:<div className="image-absente">Image indisponible</div>}</div>
     <div className="cartel"><h3>{o.titre}</h3><span aria-hidden="true">↗</span></div>
    </Link></Revelation>
   </li>)}</Mosaique></div>

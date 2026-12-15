@@ -157,6 +157,27 @@ class CatalogueTests(TestCase):
         self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=0").status_code,400)
         self.assertEqual(self.client.get("/api/catalogue/oeuvres/?page=2").status_code,404)
         self.assertEqual(self.client.post("/api/catalogue/oeuvres/",{}).status_code,405)
+    def test_variantes_webp_redimensionnees_en_cache_sans_modifier_original(self):
+        from PIL import Image
+        from io import BytesIO
+        from .models import MediaImporte
+        original=self.racine/"files/image.jpg"
+        Image.new("RGB",(2000,1000),(130,100,70)).save(original)
+        avant=original.read_bytes();self.ecrire();importer(self.racine)
+        ident=MediaImporte.objects.get().pk
+        with self.settings(DJILALI_UPLOAD_ROOT=self.racine/'uploads'):
+            url=f"/api/catalogue/medias/{ident}/?largeur=640"
+            r=self.client.get(url);self.assertEqual(r.headers['Content-Type'],'image/webp')
+            contenu=b''.join(r.streaming_content)
+            with Image.open(BytesIO(contenu))as image:self.assertEqual(image.size,(640,320))
+            self.assertLess(len(contenu),len(avant))
+            copie=next((self.racine/'uploads/.variantes').glob('*.webp'));date=copie.stat().st_mtime_ns
+            r=self.client.get(url,HTTP_IF_NONE_MATCH=r.headers['ETag'])
+            self.assertEqual(r.status_code,304);self.assertEqual(copie.stat().st_mtime_ns,date)
+            self.assertEqual(original.read_bytes(),avant)
+            self.assertEqual(self.client.get(url.replace('640','99999')).status_code,400)
+            ObjetCatalogue.objects.update(statut='draft')
+            self.assertEqual(self.client.get(url).status_code,404)
     def test_copie_rendez_vous_exclut_donnees_privees_et_preserve_original(self):
         from django.core.management import call_command
         from io import StringIO

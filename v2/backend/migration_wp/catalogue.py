@@ -1,6 +1,8 @@
 import hashlib
+import os
 import re
 import warnings
+from uuid import uuid4
 from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
@@ -8,7 +10,7 @@ from django.conf import settings
 from django.db import models
 from django.http import FileResponse, Http404, JsonResponse
 from django.views.decorators.http import require_GET
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from .importation import fichier_sur
 from .models import ObjetCatalogue, MediaImporte, EnregistrementSource, PageImportee, PhotosSite
 
@@ -139,7 +141,32 @@ def image(request,ident):
     utilise=ObjetCatalogue.objects.filter(nature="oeuvre",statut="publish",photo_v2=media).exists()or PhotosSite.objects.filter(models.Q(accueil=media)|models.Q(peintre=media)|models.Q(contact=media)).exists()
     if not utilise and media.origine.ancien_id not in images_autorisees(media.origine.source):raise Http404
     fichier,(_,_,mime),sha=fichier_image(media)
-    r=FileResponse(fichier.open("rb"),content_type=mime)
+    largeur=request.GET.get("largeur")
+    if largeur is not None:
+        if largeur not in ("320","640","960","1440","1920","2560"):
+            return reponse({"detail":"Format invalide."},400)
+        # La source reste intacte ; les copies sont partagees entre les workers.
+        dossier=Path(settings.DJILALI_UPLOAD_ROOT)/".variantes"
+        dossier.mkdir(parents=True,exist_ok=True)
+        cible=dossier/(sha+"-w"+largeur+"-v1.webp")
+        if not cible.exists():
+            temporaire=dossier/(str(uuid4())+".tmp")
+            try:
+                with Image.open(fichier)as original:
+                    icc=original.info.get("icc_profile")
+                    copie=ImageOps.exif_transpose(original)
+                    copie.thumbnail((int(largeur),int(largeur)*4),Image.Resampling.LANCZOS)
+                    copie=copie.convert("RGBA"if "A"in copie.getbands()else "RGB")
+                    options={"icc_profile":icc}if icc else {}
+                    copie.save(temporaire,format="WEBP",quality=86,method=4,**options)
+                os.replace(temporaire,cible)
+            finally:temporaire.unlink(missing_ok=True)
+        fichier=cible;mime="image/webp";sha=sha+"-w"+largeur+"-v1"
+    if request.headers.get("If-None-Match")==('"'+sha+'"'):
+        from django.http import HttpResponse
+        r=HttpResponse(status=304)
+    else:
+        r=FileResponse(fichier.open("rb"),content_type=mime)
     r["Cache-Control"]="private, max-age=3600"
     r["ETag"]='"'+sha+'"'
     r["X-Content-Type-Options"]="nosniff"

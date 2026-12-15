@@ -9,7 +9,7 @@ export const dynamic="force-dynamic";
 export async function generateMetadata():Promise<Metadata>{const prive=await apercuLocal();return {metadataBase:new URL(originePublique()),title:{default:"Djilali Kadid — Galerie L'Ecrin",template:"%s | Djilali Kadid"},description:"Les peintures de Djilali Kadid.",robots:{index:!prive,follow:!prive}};}
 export default async function MiseEnPage({children}:{children:React.ReactNode}){
  const [etat,oeuvres,studio,prive]=await Promise.all([design(),collection(),atelierActif(),apercuLocal()]);
- return <html lang="fr"><body><AtelierProvider initial={etat}oeuvres={oeuvres}studio={studio}>
+ return <html lang="fr"><body><noscript><style>{'img.image-peinture{opacity:1!important}'}</style></noscript><AtelierProvider initial={etat}oeuvres={oeuvres}studio={studio}>
   <a className="evitement"href="#contenu">Aller au contenu</a>
   <header className="entete"><Link className="marque"href="/"aria-label="Djilali Kadid, accueil"><span>Djilali Kadid</span><small>Galerie L'Ecrin</small></Link>
    <nav aria-label="Navigation principale"><Link href="/galerie/">Les peintures</Link><Link href="/a-propos/">Le peintre</Link><Link className="nav-contact"href="/contact/">Contact <span aria-hidden="true">↗</span></Link></nav>
