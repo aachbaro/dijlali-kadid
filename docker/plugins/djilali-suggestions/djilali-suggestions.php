@@ -20,6 +20,7 @@ require_once __DIR__ . '/inc/apports.php';
 
 // Emplacements de photo des pages ecrites a la main.
 require_once __DIR__ . '/inc/images.php';
+require_once __DIR__ . '/inc/auth-transition.php';
 
 // ── 1. Custom Post Type : suggestions ────────────────────────────────────────
 add_action( 'init', function () {

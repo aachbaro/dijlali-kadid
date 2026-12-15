@@ -19,8 +19,11 @@ class Page(HTMLParser):
 
 def lire(chemin):
     with urlopen(BASE+chemin,timeout=30)as r:
-        assert "noindex" in r.headers.get("X-Robots-Tag","")
-        return r.read()
+        donnees=r.read()
+        if "text/html"in r.headers.get("Content-Type",""):
+            assert re.search(rb'<meta name="robots" content="[^"]*noindex',donnees)
+        else:assert "noindex" in r.headers.get("X-Robots-Tag","")
+        return donnees
 
 def main():
     global BASE

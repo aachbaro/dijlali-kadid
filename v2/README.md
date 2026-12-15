@@ -1,8 +1,8 @@
 # V2 — la peinture, tout simplement
 
 Next.js/React pour la présentation, Django pour le catalogue et les variantes,
-PostgreSQL sur le serveur. Cette branche reste un **aperçu privé** : WordPress et
-ses ventes continuent indépendamment.
+PostgreSQL sur le serveur. La bascule publique a été demandée le 15 décembre 2026.
+La configuration Nginx publie Next et conserve les anciennes commandes séparément.
 
 ## Utiliser le site aujourd’hui
 
@@ -80,10 +80,11 @@ SQLite : l’import refuse de l’appliquer à PostgreSQL.
 
 ## Vérification
 
-33 tests backend : import sans destruction, idempotence, conflits, chemins et
+39 tests backend : import sans destruction, idempotence, conflits, chemins et
 empreintes, permissions, isolation des médias privés, absence de prix publics,
 export de rendez-vous sans données privées, variantes et concurrence, validation
-du contact, quotas, absence de double envoi et gestion des erreurs SMTP.
+du contact, quotas, absence de double envoi et gestion des erreurs SMTP,
+sessions administrateur, migration des mots de passe, uploads, publication et conflits.
 
 ## Contact et administration
 
@@ -101,9 +102,19 @@ Le mode de test en mémoire ne confirme jamais un envoi réel au visiteur.
 La configuration locale actuelle utilise le même service que WordPress. Consulter
 le site hors connexion reste possible, mais l’envoi nécessite Internet.
 
-La V2 ne possède pas encore l’administration complète des œuvres et des messages.
-`/atelier/` est uniquement l’atelier de présentation. La gestion des œuvres reste
-dans WordPress jusqu’à la réalisation de son remplacement.
+`/admin/` est une interface Next dédiée : peintures, brouillons, photos du site et
+messages récents. Ses données et ses sessions sont gérées par Django. Les nouveaux
+médias vivent dans le stockage privé `DJILALI_UPLOAD_ROOT`, monté sur `/uploads`.
+Une peinture masquée reste en brouillon ; aucune suppression définitive n’est proposée.
+
+Pour conserver le même mot de passe, la première connexion vérifie l’ancien compte
+via un pont protégé (`WORDPRESS_AUTH_URL`, `WORDPRESS_AUTH_KEY`), puis enregistre un
+hash Django. Les connexions suivantes sont indépendantes de WordPress pour les
+comptes sans seconde vérification. Les comptes protégés par Wordfence continuent
+à vérifier leur code auprès de l’ancien service jusqu’à leur migration 2FA dédiée.
+Les clés de relais et cookies HttpOnly ne sont jamais accessibles au JavaScript.
+Les échecs de connexion sont limités par compte et globalement.
+L’objectif est le retrait de WordPress, pas une administration WordPress déguisée.
 
 ```powershell
 python v2/backend/manage.py test migration_wp
@@ -119,10 +130,23 @@ dans un environnement virtuel. Sans configuration PostgreSQL, il utilise SQLite.
 
 ## Serveur privé et données conservées
 
-La copie serveur utilise `compose.yml` et `compose.apercu.yml`. Seul Next expose
-un port loopback. Django/PostgreSQL restent sur un réseau Docker interne. Aucun
-domaine, tunnel Cloudflare, conteneur ou volume WordPress n’a été changé.
-L’aperçu porte `noindex` et ferme `robots.txt`.
+Le serveur utilise `compose.yml` et `compose.apercu.yml`, avec redémarrage automatique.
+Seul Next expose un port loopback. Nginx rejoint `djilali-v2_apercu` et transmet les
+pages publiques à Next ; Django et PostgreSQL n’ont aucun port publié. La base reste
+sur le réseau privé. Le tunnel Cloudflare et sa configuration ne sont pas modifiés.
+Les aperçus locaux portent `noindex`, le site public possède un sitemap ; l’atelier
+est réservé à localhost. L’ancienne administration et les anciennes commandes restent
+accessibles pour la transition. Les paiements ne sont pas activés par cette bascule.
+
+Après une recréation du conteneur Nginx, reconnecter son réseau :
+`docker network connect djilali-v2_apercu djilali-kadid-nginx-1`.
+Avant toute bascule : contrôler la configuration avec `nginx -t`, tester via un
+serveur Nginx temporaire non publié, conserver une sauvegarde `.avant-*`, puis
+recharger Nginx et vérifier le domaine. Ne jamais modifier le tunnel pour cela.
+
+`docker/scripts/backup-site.sh` inclut désormais PostgreSQL, les nouveaux médias,
+le lot source, la configuration privée et le code V2 dans l’archive AES-GCM existante.
+La synchronisation Windows existante transporte cette même archive chiffrée.
 
 L’import privé du 7 décembre conserve 3 923 enregistrements source et 364 fichiers
 vérifiés, dont les messages archivés et inactifs, les anciennes prestations et
@@ -135,9 +159,8 @@ pas des comptes Django actifs. Le HTML original est archivé, jamais exécuté.
 relire ses chemins avant toute réutilisation. Ne jamais placer d’export privé
 dans Git, un dossier web ou un espace cloud partagé.
 
-Avant une bascule publique : finir l’administration des œuvres, l’authentification
-et la 2FA, les sauvegardes V2, les pages légales, la synchronisation finale et le
-parcours commercial choisi avec Djilali. Configurer HTTPS, cookies sécurisés et
-un rôle PostgreSQL applicatif dédié. Les paiements ne sont pas implémentés dans
-cet aperçu. L’envoi des formulaires est opérationnel avec le SMTP configuré ;
-vérifier la réception finale avec Djilali avant la bascule publique.
+Pour retirer définitivement WordPress : terminer la transition des comptes 2FA,
+migrer les anciennes pages légales et décider du traitement des anciennes commandes
+sans les supprimer. Les comptes et anciennes archives de l’import ne deviennent
+jamais automatiquement des administrateurs Django. L’envoi des formulaires est
+opérationnel avec le SMTP configuré ; la réception finale reste à confirmer avec Djilali.

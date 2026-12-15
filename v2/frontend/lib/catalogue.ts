@@ -2,6 +2,7 @@ import {cache} from "react";
 import {notFound} from "next/navigation";
 
 export type ImageOeuvre={id:number;url:string;alt:string;largeur:number;hauteur:number};
+export type Presentation={accueil:ImageOeuvre|null;peintre:ImageOeuvre|null;contact:ImageOeuvre|null};
 export type Oeuvre={id:number;reference:number;titre:string;chemin:string;image:ImageOeuvre|null};
 export type FicheOeuvre=Oeuvre&{description:string;extrait:string;images:ImageOeuvre[];technique:string;dimensions:string;annee:string;certificat:boolean;statut:string};
 export type PageGalerie={total:number;page:number;pages:number;resultats:Oeuvre[]};
@@ -28,3 +29,7 @@ export const design=cache(async():Promise<EtatDesign>=>{
  try{return await obtenir<EtatDesign>("/api/design/");}catch{return {revision:0,valeurs:defaut};}
 });
 export const peintre=cache(()=>obtenir<{paragraphes:string[]}>("/api/catalogue/peintre/"));
+export const presentation=cache(async():Promise<Presentation>=>{
+ const r=await fetch(origineApi()+"/api/catalogue/photos/",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw new Error("Les photos sont momentanément indisponibles.");return r.json();
+});

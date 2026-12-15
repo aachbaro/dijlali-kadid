@@ -20,6 +20,8 @@ class EnregistrementSource(models.Model):
         constraints = [models.UniqueConstraint(fields=["source", "type_objet", "ancien_id"], name="source_type_ancien_id_unique")]
 
 class ObjetCatalogue(models.Model):
+    photo_v2 = models.ForeignKey('MediaImporte',null=True,blank=True,on_delete=models.PROTECT,related_name='oeuvres_v2')
+    revision = models.PositiveIntegerField(default=0)
     origine = models.OneToOneField(EnregistrementSource, on_delete=models.PROTECT)
     nature = models.CharField(max_length=20, choices=[("oeuvre","Œuvre"),("prestation","Prestation")])
     titre = models.TextField()
@@ -79,3 +81,12 @@ class ContactRecu(models.Model):
 class QuotaContact(models.Model):
     cle = models.CharField(max_length=100, unique=True)
     compte = models.PositiveIntegerField(default=0)
+
+class PhotosSite(models.Model):
+    accueil = models.ForeignKey(MediaImporte,null=True,blank=True,on_delete=models.PROTECT,related_name='+')
+    peintre = models.ForeignKey(MediaImporte,null=True,blank=True,on_delete=models.PROTECT,related_name='+')
+    contact = models.ForeignKey(MediaImporte,null=True,blank=True,on_delete=models.PROTECT,related_name='+')
+
+class ProfilAdministrateur(models.Model):
+    utilisateur = models.OneToOneField('auth.User',on_delete=models.CASCADE)
+    verification_wordpress = models.BooleanField(default=False)

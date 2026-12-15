@@ -5,11 +5,12 @@ from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from django.conf import settings
+from django.db import models
 from django.http import FileResponse, Http404, JsonResponse
 from django.views.decorators.http import require_GET
 from PIL import Image, UnidentifiedImageError
 from .importation import fichier_sur
-from .models import ObjetCatalogue, MediaImporte, EnregistrementSource, PageImportee
+from .models import ObjetCatalogue, MediaImporte, EnregistrementSource, PageImportee, PhotosSite
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 FORMATS = {"JPEG":"image/jpeg","MPO":"image/jpeg","PNG":"image/png","WEBP":"image/webp","GIF":"image/gif","AVIF":"image/avif"}
@@ -32,7 +33,7 @@ def texte_brut(html):
     return "\n\n".join(x.strip() for x in "".join(analyse.morceaux).splitlines() if x.strip())
 
 def meta(objet,cle):
-    return str(objet.origine.donnees.get("meta",{}).get(cle,[""])[0])
+    return str(objet.proprietes.get(cle,objet.origine.donnees.get("meta",{}).get(cle,[""]))[0])
 
 def identifiants_images(objet):
     valeurs=[meta(objet,"_thumbnail_id"),meta(objet,"_artwork_gallery"),meta(objet,"_product_image_gallery")]
@@ -66,7 +67,8 @@ def fichier_image(media):
     entree=next((f for f in media.fichiers if f["path"]==media.chemin),None)
     if not entree:raise Http404
     try:
-        fichier=fichier_sur(Path(settings.DJILALI_EXPORT_ROOT).resolve(),entree["path"])
+        racine=settings.DJILALI_UPLOAD_ROOT if media.origine.type_objet=="v2_media" else settings.DJILALI_EXPORT_ROOT
+        fichier=fichier_sur(Path(racine).resolve(),entree["path"])
         stat=fichier.stat()
         if stat.st_size!=entree["size"]:raise ValueError
         dimensions=examiner(str(fichier),entree["sha256"],stat.st_size,stat.st_mtime_ns)
@@ -75,6 +77,9 @@ def fichier_image(media):
     return fichier,dimensions,entree["sha256"]
 
 def medias_objet(objet):
+    if objet.photo_v2_id:
+        d=representer_media(objet.photo_v2);d["alt"]=d["alt"]or objet.titre
+        return [d]
     autorises=images_autorisees(objet.origine.source)
     resultats=[]
     for ident in identifiants_images(objet):
@@ -122,7 +127,7 @@ def detail(request,slug):
         valeur=meta(objet,cle)
         if valeur:dimensions.append(valeur+" cm ("+libelle+")")
     d.update(description=texte_brut(objet.description),extrait=texte_brut(objet.extrait),
-        images=medias_objet(objet),technique=", ".join(techniques),dimensions=" × ".join(dimensions),
+        images=medias_objet(objet),technique=meta(objet,"_v2_technique") or ", ".join(techniques),dimensions=" × ".join(dimensions),
         annee=meta(objet,"_artwork_year"),certificat=meta(objet,"_artwork_certificate")=="1",
         statut="exposition" if objet.exposition_seule else "vendue" if objet.etat_stock=="outofstock" or objet.etat_oeuvre=="sold" else "reservee" if objet.etat_oeuvre=="reserved" else "disponible")
     return reponse(d)
@@ -130,7 +135,9 @@ def detail(request,slug):
 @require_GET
 def image(request,ident):
     media=MediaImporte.objects.select_related("origine").filter(pk=ident).first()
-    if not media or media.origine.ancien_id not in images_autorisees(media.origine.source):raise Http404
+    if not media:raise Http404
+    utilise=ObjetCatalogue.objects.filter(nature="oeuvre",statut="publish",photo_v2=media).exists()or PhotosSite.objects.filter(models.Q(accueil=media)|models.Q(peintre=media)|models.Q(contact=media)).exists()
+    if not utilise and media.origine.ancien_id not in images_autorisees(media.origine.source):raise Http404
     fichier,(_,_,mime),sha=fichier_image(media)
     r=FileResponse(fichier.open("rb"),content_type=mime)
     r["Cache-Control"]="private, max-age=3600"
@@ -143,3 +150,12 @@ def image(request,ident):
 def peintre(request):
     texte=(Path(__file__).parent/"contenus"/"biographie-djilali.txt").read_text(encoding="utf-8")
     return reponse({"paragraphes":[p.strip()for p in re.split(r"\n\s*\n",texte)if p.strip()]})
+
+def representer_media(media):
+    _,(largeur,hauteur,_),_=fichier_image(media)
+    return {"id":media.pk,"url":"/medias/"+str(media.pk)+"/","alt":media.texte_alternatif,"largeur":largeur,"hauteur":hauteur}
+
+@require_GET
+def photos(request):
+    choix=PhotosSite.objects.filter(pk=1).first()
+    return reponse({cle:representer_media(getattr(choix,cle))if choix and getattr(choix,cle+"_id")else None for cle in ("accueil","peintre","contact")})

@@ -1,11 +1,11 @@
 import type{Metadata}from"next";
 import Link from"next/link";
-import {collection,peintre}from"../../lib/catalogue";
+import {collection,peintre,presentation}from"../../lib/catalogue";
 import Revelation from"../../components/Revelation";
 export const metadata:Metadata={title:"Le peintre"};
 export default async function Peintre(){
- const [oeuvres,bio]=await Promise.all([collection(),peintre()]);
- const image=oeuvres.find(o=>o.image&&o.image.hauteur>o.image.largeur)?.image;
+ const [oeuvres,bio,photos]=await Promise.all([collection(),peintre(),presentation()]);
+ const image=photos.peintre||oeuvres.find(o=>o.image&&o.image.hauteur>o.image.largeur)?.image;
  return <article className="page-peintre">
   <h1 className="peintre-nom">Djilali<br/><em>Kadid</em></h1>
   <div className="peintre-composition">

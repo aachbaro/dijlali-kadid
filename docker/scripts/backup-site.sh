@@ -16,6 +16,18 @@ cp "$repo/docker/.env.prod" "$work/configuration-privee.env"
 cp "$repo/docker/nginx/default.conf" "$work/nginx.conf"
 if [ -d "$backup_root/quarantaine" ]; then cp -a "$backup_root/quarantaine" "$work/quarantaine"; fi
 if [ -d "$backup_root/pages-avant-finalisation" ]; then cp -a "$backup_root/pages-avant-finalisation" "$work/pages-avant-finalisation"; fi
+
+v2_prive=/home/pascuans/.local/share/djilali-v2-20261207/app/v2
+if [ -f "$v2_prive/.env" ]; then
+    mkdir -p "$work/v2"
+    docker exec djilali-v2-db-1 sh -c 'exec pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$work/v2/database.sql"
+    docker cp djilali-v2-api-1:/uploads "$work/v2/medias"
+    docker cp djilali-v2-api-1:/import "$work/v2/import"
+    cp "$v2_prive/.env" "$work/v2/configuration-privee.env"
+    cp "$v2_prive/compose.yml" "$v2_prive/compose.apercu.yml" "$work/v2/"
+    cp "$v2_prive/../REVISION" "$work/v2/REVISION"
+    tar -czf "$work/v2/sources.tar.gz" -C "$v2_prive" backend frontend outils README.md
+fi
 date -u +%FT%TZ > "$work/date.txt"
 archive="$backup_root/archives/site-$(date -u +%Y%m%dT%H%M%SZ).aesgcm"
 tar -czf - -C "$work" . | python3 "$repo/docker/scripts/backup_crypto.py" encrypt "$backup_root/key.bin" "$archive"

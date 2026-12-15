@@ -177,6 +177,77 @@ class CatalogueTests(TestCase):
         self.assertEqual(len(manifeste['files']),1)
         self.assertNotIn('Message de test synthétique',(destination/'records.jsonl').read_text(encoding='utf-8'))
 
+class AdministrationTests(TestCase):
+    ecrire=ImportationTests.ecrire
+    manifeste_ecrire=ImportationTests.manifeste_ecrire
+    def setUp(self):
+        CatalogueTests.setUp(self)
+        self.admin_reglage=self.settings(ADMIN_RELAY_KEY='cle-admin-test',DJILALI_UPLOAD_ROOT=str(self.racine/'uploads'))
+        self.admin_reglage.enable();self.addCleanup(self.admin_reglage.disable)
+        self.auth={'HTTP_X_ADMIN_KEY':'cle-admin-test'}
+        get_user_model().objects.create_user('artiste-test',password='mot-de-passe-synthetique',is_staff=True)
+    def post(self,action,d):return self.client.post('/api/admin/'+action+'/',json.dumps(d),content_type='application/json',**self.auth)
+    def connecter(self):
+        r=self.post('connexion',{'identifiant':'artiste-test','mot_de_passe':'mot-de-passe-synthetique','code':''})
+        self.assertEqual(r.status_code,200);self.auth['HTTP_X_ADMIN_SESSION']=r.json()['session']
+    def test_acces_prive_et_role_obligatoire(self):
+        self.assertEqual(self.client.get('/api/admin/session/').status_code,403)
+        self.assertEqual(self.client.get('/api/admin/session/',**self.auth).status_code,401)
+        get_user_model().objects.filter(username='artiste-test').update(is_staff=False)
+        self.assertEqual(self.post('connexion',{'identifiant':'artiste-test','mot_de_passe':'mot-de-passe-synthetique'}).status_code,400)
+    def test_session_deconnexion_et_changement_mot_de_passe(self):
+        self.connecter()
+        self.assertEqual(self.client.get('/api/admin/session/',**self.auth).status_code,200)
+        self.assertEqual(self.post('deconnexion',{}).status_code,200)
+        self.assertEqual(self.client.get('/api/admin/session/',**self.auth).status_code,401)
+        self.connecter();u=get_user_model().objects.get(username='artiste-test');u.set_password('autre-mot-synthetique');u.save()
+        self.assertEqual(self.client.get('/api/admin/session/',**self.auth).status_code,401)
+    def test_migration_mot_de_passe_puis_independance_wordpress(self):
+        from unittest.mock import patch
+        compte={'autorise':True,'identifiant':'ancien-artiste','nom':'Artiste','email':'artiste@example.test','verification_supplementaire':False}
+        with patch('migration_wp.administration.verifier_ancien_compte',return_value=compte)as pont:
+            d={'identifiant':'ancien-artiste','mot_de_passe':'secret-synthetique-long','code':''}
+            self.assertEqual(self.post('connexion',d).status_code,200)
+            self.assertEqual(self.post('connexion',d).status_code,200)
+            self.assertEqual(pont.call_count,1)
+        u=get_user_model().objects.get(username='ancien-artiste');self.assertTrue(u.check_password(d['mot_de_passe']));self.assertNotEqual(u.password,d['mot_de_passe'])
+    def test_verification_supplementaire_non_contournee(self):
+        from unittest.mock import patch
+        compte={'autorise':True,'identifiant':'ancien-2fa','nom':'Artiste','email':'artiste@example.test','verification_supplementaire':True}
+        with patch('migration_wp.administration.verifier_ancien_compte',return_value=compte)as pont:
+            d={'identifiant':'ancien-2fa','mot_de_passe':'secret-synthetique-long','code':'123456'}
+            self.assertEqual(self.post('connexion',d).status_code,200)
+            self.assertEqual(self.post('connexion',d).status_code,200)
+            self.assertEqual(pont.call_count,2)
+    def test_ajout_photo_publication_et_conflit_sans_touch_er_prix(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.connecter();b=BytesIO();Image.new('RGB',(30,40)).save(b,format='PNG')
+        r=self.client.post('/api/admin/upload/',{'photo':SimpleUploadedFile('photo.png',b.getvalue(),content_type='image/png')},**self.auth)
+        self.assertEqual(r.status_code,201);photo=r.json()['id']
+        self.assertEqual(self.client.get(f'/api/catalogue/medias/{photo}/').status_code,404)
+        r=self.post('oeuvre',{'titre':'Peinture synthétique','statut':'publish','photo_id':photo})
+        self.assertEqual(r.status_code,200);ident=r.json()['id']
+        self.assertEqual(self.client.get('/api/catalogue/oeuvres/').json()['total'],2)
+        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);r.close()
+        self.assertEqual(self.post('oeuvre',{'id':ident,'revision':0,'titre':'Peinture synthétique','statut':'draft'}).status_code,409)
+        self.assertEqual(self.post('oeuvre',{'id':ident,'revision':1,'titre':'Peinture synthétique','statut':'draft'}).status_code,200)
+        self.assertEqual(self.client.get(f'/api/catalogue/medias/{photo}/').status_code,404)
+        self.assertEqual(str(ObjetCatalogue.objects.get(origine__ancien_id='20').prix),'550.0000')
+    def test_photo_de_site_et_faux_fichier(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.connecter()
+        r=self.client.post('/api/admin/upload/',{'photo':SimpleUploadedFile('faux.jpg',b'pas-une-image')},**self.auth)
+        self.assertEqual(r.status_code,400)
+        b=BytesIO();Image.new('RGB',(20,25)).save(b,format='JPEG')
+        r=self.client.post('/api/admin/upload/',{'photo':SimpleUploadedFile('photo.jpg',b.getvalue())},**self.auth);photo=r.json()['id']
+        self.assertEqual(self.post('photos',{'accueil':photo,'peintre':None,'contact':None}).status_code,200)
+        self.assertEqual(self.client.get('/api/catalogue/photos/').json()['accueil']['id'],photo)
+        r=self.client.get(f'/api/catalogue/medias/{photo}/');self.assertEqual(r.status_code,200);r.close()
+
 class ContactTests(TestCase):
     def setUp(self):
         self.reglage=self.settings(CONTACT_TEST=True,CONTACT_RELAY_KEY="cle-contact-synthetique",EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")

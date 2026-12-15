@@ -1,7 +1,7 @@
 import Hero from"../components/Hero";
 import Collection from"../components/Collection";
-import {collection}from"../lib/catalogue";
+import {collection,presentation}from"../lib/catalogue";
 export default async function Accueil(){
- const oeuvres=await collection();
- return <><Hero/><Collection oeuvres={oeuvres}accueil/></>;
+ const [oeuvres,photos]=await Promise.all([collection(),presentation()]);
+ return <><Hero photo={photos.accueil}/><Collection oeuvres={oeuvres}accueil/></>;
 }

@@ -93,7 +93,7 @@ def projection(objet,fichiers):
     return None,None
 
 def empreinte_cible(cible):
-    return empreinte(model_to_dict(cible,exclude=["id","origine"]))
+    return empreinte(model_to_dict(cible,exclude=["id","origine","photo_v2","revision"]))
 
 def importer(dossier,simulation=False):
     racine,manifeste,source,sha,lignes=charger(dossier)
